@@ -486,12 +486,6 @@ Je l'avais préparée.
 AV: Et je précise que l'orang-outan, sur la photo, est une PELUCHE. Bonsoir.`);
   await generique(); await suite(F.fin || 0); await epilogue();
 }
-const CREDITS = ['ORBITE & CHÂTIMENT', '', 'Une aventure de Gontran Lagrange', '', 'Scénario, dialogues et code', 'une IA qui avait absolument raison', '', 'Décors et personnages', 'une autre IA, qui sait compter jusqu\'à cinq doigts', '', 'Musique et bruitages', 'des mathématiques, en direct', '', 'Direction artistique, idée, prompt et patience', 'l\'humain derrière l\'écran', '', 'Avec', 'PQ-42, dans le rôle de la dignité', 'Enzo, stagiaire (non rémunéré)', 'Solène Éclipse, URSSAF', 'Simone Bulle, pour le gâteau', 'Le Ver Solitaire & Ver-Onique (jeunes mariés)', '', 'Conseil juridique', 'Maître Plagiat-Pouget', '« Aucun singe n\'apparaît dans ce jeu »', '', 'Aucun ministre n\'a été blessé pendant le tournage', 'Trois ont été renversés', '', 'Barrettes de RAM consommées', 'nous préférons ne pas en parler', '', 'Merci d\'avoir joué', 'Votre appel était important pour nous'];
-async function generique() {
-  if (HEADLESS || G.fast) { G.onCredits && G.onCredits(); return; }
-  await fade(1); UI.show(false); G.skip = false; const old = G.room; G.room = { id: 'gen', bg: 'cs_beach', noHero: true, noUI: true, fx: [['dust', 40]], hs: {}, actors: {}, props: {}, walk: null, filter: 'brightness(.35) blur(3px)', t0: G.time, draw: c => { const y0 = H + 40 - (G.time - G.room.t0) * 92; c.textAlign = 'center'; CREDITS.forEach((l, i) => { const y = y0 + i * 66; if (y < -60 || y > H + 60) return; const big = i === 0; c.font = (big ? 'bold 84px ' : /^[A-ZÉ].*[^»]$/.test(l) && CREDITS[i - 1] === '' ? 'italic 34px ' : 'bold 44px ') + FONT; txt(l, W / 2, y, big ? '#ffb347' : '#fff3d6'); }); } };
-  fxInit(G.room); await fade(0); await waitSkippable((H + CREDITS.length * 66 + 200) / 92 * 1000); await fade(1); G.room = old;
-}
 async function epilogue() {
   await art('cs_bureau', `*music doux
 N: Quelque part, en décembre 2026. Tard. Il neige.

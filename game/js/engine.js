@@ -291,6 +291,7 @@ function frame(ts) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (ts - lastT) / 1000 || 0); lastT = ts; G.time += dt; if (UI.tick) UI.tick(dt); if (G.s && G.started) G.s.t += dt;
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1;
   if (G.card) { cx.fillStyle = '#07051a'; cx.fillRect(0, 0, W, H); cx.textAlign = 'center'; cx.font = 'bold 54px ' + FONT; txt(G.card.a, W / 2, 470, '#ffb347'); cx.font = 'italic bold 84px Georgia,serif'; const L = wrap(G.card.b, 1600); L.forEach((l, i) => txt(l, W / 2, 590 + i * 96, '#fff3d6')); fadeDraw(); return; }
+  if (G.plan) { G.plan(cx); fadeDraw(); return; }
   if (G.art) { const im = img(G.art.name), t = Math.min(1, (G.time - G.art.t0) / 30), k = 1.0 + t * .1; if (im.ok) cx.drawImage(im, -W * (k - 1) / 2, -H * (k - 1) * .4, W * k, H * k); drawTalk(); fadeDraw(); return; }
   if (!G.room) { cx.fillStyle = '#07051a'; cx.fillRect(0, 0, W, H); fadeDraw(); return; }
   tickHero(dt); G.cam += (camTarget() - G.cam) * Math.min(1, dt * 4);
@@ -309,6 +310,6 @@ function targets() { const o = []; if (!G.room) return o; for (const src of [G.r
 function hit(x, y) { x += G.cam; let best = null, ba = 1e12; for (const t of targets()) { const r = rectOf(t); if (!r) continue; let ok = t.p ? inPoly(t.p, x, y) : x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; if (!ok) continue; const a = r[2] * r[3] * (t.isActor ? .55 : t.isProp ? .3 : 1) * (t.pri || 1); if (a < ba) { ba = a; best = t; } } return best; }
 
 /* ================= INTERFACE (branchée par interface.js) ================= */
-let UI = { inv() { }, sentence() { }, choices() { }, busy() { }, show() { }, loading() { }, title() { }, toast() { }, fly() { } };
+let UI = { inv() { }, sentence() { }, choices() { }, busy() { }, show() { }, loading() { }, title() { }, toast() { }, fly() { }, muet() { } };
 const CREDITS_SHORT = "ORBITE & CHÂTIMENT — une aventure 100 % originale, écrite et programmée par une IA qui a dit « Vous avez absolument raison ! » 412 fois pendant la production. Hommage affectueux aux jeux d'aventure des années 90. Toute ressemblance avec des personnes réelles est une parodie, et toute ressemblance avec un singe est fortuite, selon nos avocats. Déconseillé aux moins de 16 ans, aux ministres et aux avocats.";
 if (typeof globalThis !== 'undefined') Object.assign(globalThis, { G, F, ROOMS, ITEMS, CHARS, COMBOS, HINTS, FAIL, EXTRA, actes });

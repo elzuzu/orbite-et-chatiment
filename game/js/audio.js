@@ -1,10 +1,11 @@
 'use strict';
-/* Musique et bruitages 100 % synthétisés en direct (WebAudio). Aucun fichier audio. */
+/* Bande originale : fichiers de assets/musique. Bruitages, voix et musiques de secours : synthétisés en direct (WebAudio). */
 let AC = null, busM, busS, busV, rev, curTrack = null, seqTimer = null, voiceNodes = [];
 const NOTE = {}; ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].forEach((n, i) => { for (let o = 0; o < 8; o++) NOTE[n + o] = 440 * Math.pow(2, (i - 9) / 12 + (o - 4)); });
 const CH = { m: [0, 3, 7], M: [0, 4, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11], d: [0, 3, 6, 9], s: [0, 5, 7], a: [0, 4, 8] };
 function chord(c, oct = 4) { const m = c.match(/^([A-G]#?)(.*)$/); const r = NOTE[m[1] + oct]; return CH[m[2] || 'M'].map(s => r * Math.pow(2, s / 12)); }
 function audioStart() {
+  if (boBloque) { boBloque = false; UI.muet(false); if (boCur) boLance(boCur); }
   if (HEADLESS || typeof AudioContext === 'undefined') return; if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   AC = new AudioContext(); const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination); busM = AC.createGain(); busS = AC.createGain(); busV = AC.createGain(); [busM, busS, busV].forEach(b => b.connect(comp));
   rev = AC.createConvolver(); const n = AC.sampleRate * 1.8, b = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } rev.buffer = b; const rg = AC.createGain(); rg.gain.value = .22; rev.connect(rg); rg.connect(busM); audioVol(); if (G.wantMusic) { const w = G.wantMusic; G.wantMusic = curTrack = null; music(w); }
@@ -42,7 +43,36 @@ const T = {
 };
 const BP = { reggae: [[0, 0], null, null, [0, 0], [7, 0], null, [0, 0], null], dub: [[0, 0], null, [0, 0], null, null, [7, -1], [10, -1], null], valse: [[0, 0], null, null, null, null, null], bossa: [[0, 0], null, null, [7, 0], [7, 0], null, null, [0, 0]], euro: [null, null, [0, 0], [0, 0], null, null, [0, 0], [0, 1]], slow: [[0, 0], null, null, null, null, null, null, null], walk: [[0, 0], null, [4, 0], null, [7, 0], null, [9, 0], null], march: [[0, 0], null, null, null, [7, -1], null, null, null], cumbia: [[0, 0], null, null, null, [7, -1], null, [4, 0], null], dark: [[0, 0], null, [0, 0], [0, 0], null, [0, 0], [0, 1], null], gallop: [[0, 0], [0, 0], [0, 0], null, [0, 0], [0, 0], [7, 0], null] };
 const DP = { reggae: { k: '....x...', s: '....x...', h: 'x.xxx.xx', r: '..x....x' }, valse: { k: 'x.....', h: '..x.x.' }, bossa: { k: 'x..xx..x', r: 'x..x..x.', x: 'xxxxxxxx' }, euro: { k: 'x...x...', s: '....x...', H: '..x...x.' }, rock: { k: 'x..x.x..', s: '..x...x.', h: 'xxxxxxxx' }, news: { k: 'x..x..x.', x: 'xxxxxxxx', b: '....x..x' }, march: { s: 'x..xx.xx', k: 'x...x...' }, cumbia: { k: 'x...x...', x: 'x.xxx.xx', b: '..x...x.', r: '......xx' }, indus: { k: 'x..x..x.', s: '....x...', r: 'x.x.x.xx' } };
-function music(name) { if (!AC) { G.wantMusic = name; return; } if (curTrack === name) return; curTrack = name; clearInterval(seqTimer); if (!name || !T[name]) return; const tr = T[name], ch = tr.ch.split(' '), n = tr.steps || 8, st = 60 / tr.bpm; const leads = (tr.lead || []).concat(tr.extra || []).map(([i, s, v]) => { const tk = s.split(/[\s|]+/).filter(Boolean); return { i, v, tk }; }); let step = 0, t = AC.currentTime + .12; const g0 = busM; g0.gain.cancelScheduledValues(AC.currentTime); g0.gain.setValueAtTime(.0001, AC.currentTime); g0.gain.linearRampToValueAtTime(G.opts.music * .5, AC.currentTime + .8);
+/* ---------- bande originale : balises audio, pour marcher aussi en ouvrant index.html sans serveur ----------
+   a, b : points de boucle en secondes (arrivé à b, une seconde lecture reprend à a en fondu) ; une : jouée une seule fois ; sinon, reprise du début. */
+const BO = { titre: {}, ouverture: { une: 1 }, generique: { une: 1 }, station: { a: 22.787, b: 112.381 }, espace: { a: 32.211, b: 107.029 }, bar: { a: 5.571, b: 96.515 }, route: { a: 15.152, b: 87.326 }, tele: { a: 8.92, b: 95.368 }, palais: { a: 22.672, b: 96.986 }, camping: { a: 23.3, b: 118.438 }, forteresse: { a: 20.295, b: 122.099 }, final: { a: 46.62, b: 128.72 }, attente: { a: 15.007, b: 91.811 } };
+const BOALIAS = { bureau: 'attente', lorem: 'attente', voyante: 'espace', doux: 'espace' };
+let boCur = null, boL = [], boT = null, boBloque = false; const boPos = {}, boKo = {};
+function boPiste(nom, t) {
+  const e = new Audio(`assets/musique/${nom}.m4a`), p = { nom, e, d: BO[nom], g: 0, but: 1, v: 1 }; e.preload = 'auto'; e.volume = 0; if (t) e.currentTime = t;
+  e.onerror = () => { boKo[nom] = 1; console.warn('musique manquante', nom); boL = boL.filter(q => q !== p); if (boCur === p) { boCur = null; const n = curTrack; curTrack = null; music(n); } }; return p;
+}
+function boLance(p) { const r = p.e.play(); if (r) r.catch(e => { if (e.name === 'NotAllowedError' && boCur === p) { boBloque = true; UI.muet(true); } }); }
+function boJoue(nom) { boStop(BO[nom].une ? .35 : 1.2); const d = BO[nom], q = boPos[nom], p = boPiste(nom, d.b && q < d.b - 2 ? q : 0); p.v = d.b ? 1 : 12; boCur = p; boL.push(p); boLance(p); if (!boT) boT = setInterval(boTic, 40); }
+function boStop(s = 1.2) { const p = boCur; if (!p) return; if (p.d.b) boPos[p.nom] = p.e.currentTime; p.but = 0; p.v = 1 / s; boCur = null; }
+function boTemps(nom) { return boCur && boCur.nom === nom && !boCur.e.paused && boCur.e.currentTime > 0 ? boCur.e.currentTime : null; }
+let boDer = 0;
+function boTic() {
+  const now = performance.now(), dt = Math.min(.2, (now - boDer) / 1000); boDer = now;
+  for (const p of [...boL]) { p.g = p.but > p.g ? Math.min(p.but, p.g + dt * p.v) : Math.max(p.but, p.g - dt * p.v); p.e.volume = Math.max(0, Math.min(1, Math.sin(p.g * Math.PI / 2) * G.opts.music * (p.d.b ? .5 : .8))); if (!p.but && !p.g && p !== boCur && !p.att) { p.e.pause(); boL.splice(boL.indexOf(p), 1); } }
+  const p = boCur; if (!p) { if (!boL.length) { clearInterval(boT); boT = null; } return; } const t = p.e.currentTime, d = p.d;
+  if (d.b) {
+    if (!p.suite && t > d.b - 8) p.suite = boPiste(p.nom, d.a - 2.4); const s = p.suite; if (!s) return;
+    if (!s.on && t >= d.b - 2.4) { s.on = 1; s.but = 0; s.att = 1; boL.push(s); boLance(s); }
+    else if (s.on === 1 && t >= d.b - 1.4) { s.on = 2; const k = (p.e.currentTime - d.b) - (s.e.currentTime - d.a); if (Math.abs(k) > .012 && Math.abs(k) < .3) { s.e.playbackRate = 1 + (k + .025) / .6; setTimeout(() => { s.e.playbackRate = 1; }, 600); } }   /* encore muette : on la recale en jouant sur sa vitesse (qui coûte elle-même 25 ms) */
+    if (s.on && t >= d.b - .03) { s.att = 0; s.but = 1; s.v = 12; p.but = 0; p.v = 2.5; boCur = s; }
+  } else if (!d.une && p.e.ended) { p.e.currentTime = 0; boLance(p); }
+}
+if (!HEADLESS) document.addEventListener('visibilitychange', () => { if (document.hidden) { boL.forEach(p => p.e.pause()); if (AC) AC.suspend(); } else { boL.forEach(p => { if (p.but) boLance(p); }); if (AC) AC.resume(); } });
+function music(name) {
+  if (curTrack === name && (AC || boCur)) return; const bo = BOALIAS[name] || name;
+  if (typeof Audio !== 'undefined' && BO[bo] && !boKo[bo]) { curTrack = name; G.wantMusic = null; clearInterval(seqTimer); if (!boCur || boCur.nom !== bo) boJoue(bo); return; }
+  boStop(); if (!AC) { G.wantMusic = name; return; } curTrack = name; clearInterval(seqTimer); if (!name || !T[name]) return; const tr = T[name], ch = tr.ch.split(' '), n = tr.steps || 8, st = 60 / tr.bpm; const leads = (tr.lead || []).concat(tr.extra || []).map(([i, s, v]) => { const tk = s.split(/[\s|]+/).filter(Boolean); return { i, v, tk }; }); let step = 0, t = AC.currentTime + .12; const g0 = busM; g0.gain.cancelScheduledValues(AC.currentTime); g0.gain.setValueAtTime(.0001, AC.currentTime); g0.gain.linearRampToValueAtTime(G.opts.music * .5, AC.currentTime + .8);
   const play = () => { while (t < AC.currentTime + .3) { const bar = Math.floor(step / n), s = step % n, c = ch[bar % ch.length], loop = Math.floor(step / (n * ch.length)); const tt = t + (s % 2 ? st * (tr.sw || 0) : 0);
       if (tr.bass) { const b = BP[tr.bass][s]; if (b) { const root = NOTE[c.match(/^[A-G]#?/)[0] + '2'] * Math.pow(2, b[1]) * (root2(c) ? 1 : 1); INST[tr.bass === 'euro' || tr.bass === 'dark' ? 'synb' : tr.bass === 'slow' ? 'sub' : 'bass'](root * Math.pow(2, b[0] / 12), tt, st * (tr.bass === 'slow' ? 6 : 1.6), .9); } }
       if (tr.skank) { const on = tr.skank === 'valse' ? s === 2 || s === 4 : tr.skank === 'acc' ? s % 4 === 2 : s % 4 === 2 || (s === 7 && bar % 2); if (on) for (const f of chord(c, 4)) INST[tr.skank === 'valse' ? 'acc' : tr.skank](f, tt, st * .55, tr.skank === 'org' ? .9 : .5); }

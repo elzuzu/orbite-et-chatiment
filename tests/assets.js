@@ -6,4 +6,5 @@ for (const id of Object.keys(run('ITEMS'))) need(`it_${id}.webp`); for (const id
 const src = fs.readdirSync(__dirname + '/../game/js').map(f => fs.readFileSync(__dirname + '/../game/js/' + f, 'utf8')).join('\n') + fs.readFileSync(__dirname + '/../game/index.html', 'utf8');
 for (const m of src.matchAll(/['"`(\/]((?:bg|cs|prop)_[a-z0-9_]+|title|carte)(?=['"`.])/g)) if (!['title', 'carte'].includes(m[1])) need(m[1] + '.webp'); for (const m of src.matchAll(/['"`](npc_[a-z0-9]+)['"`]/g)) sheet(m[1]); for (const n of ['title.webp', 'carte.webp']) need(n);
 console.log('références:', used.size, 'manquants:', [...miss], 'inutilisés:', [...files].filter(f => !used.has(f)));
-process.exitCode = miss.size ? 1 : 0;
+const mus = fs.readdirSync(__dirname + '/../game/assets/musique').map(f => f.replace('.m4a', '')), bo = Object.keys(run('BO')), mm = bo.filter(b => !mus.includes(b)); console.log('musiques:', bo.length, 'manquantes:', mm, 'inutilisées:', mus.filter(m => !bo.includes(m)));
+process.exitCode = miss.size || mm.length ? 1 : 0;

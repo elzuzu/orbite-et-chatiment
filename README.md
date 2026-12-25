@@ -50,7 +50,8 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
 - **Quatre scènes après le générique**, selon la phrase choisie à la fin.
 - **De l'aide sans honte** : une liste de choses à faire, un album qui résume l'histoire, et Tonton Gérard, qui donne trois indices par énigme, du subtil au honteux.
 - **37 cartes de quiz** à trouver dans les décors.
-- **Musique, bruitages et voix** fabriqués en direct par le code, sans un seul fichier audio.
+- **Une vraie bande originale**, un générique d'ouverture calé sur la musique, et une chanson de fin en karaoké.
+- **Bruitages et babillage des personnages** fabriqués en direct par le code.
 
 <table>
   <tr>
@@ -60,6 +61,32 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
   </tr>
 </table>
 
+## La bande originale
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/ouverture.webp" alt="Générique d'ouverture : Josiane, trois yeux, zéro patience"><br>Le générique d'ouverture présente la distribution, un plan toutes les deux mesures.</td>
+    <td width="50%"><img src="docs/img/karaoke.webp" alt="Générique de fin avec les paroles en karaoké : Oh hé ! Orbite et Châtiment !"><br>Le générique de fin se chante. Le micro n'est pas fourni.</td>
+  </tr>
+</table>
+
+Un même thème, écrit pour le jeu, revient d'un morceau à l'autre : à l'accordéon sur l'écran titre, au ralenti dans le vide, au galop pour le final.
+
+| Morceau | Où on l'entend |
+| --- | --- |
+| [Orbite & Châtiment](game/assets/musique/titre.m4a) | écran titre ; [version courte](game/assets/musique/ouverture.m4a) pour l'ouverture |
+| [Un mètre de câble](game/assets/musique/espace.m4a) | le vide, la voyante, les moments tendres |
+| [La Station](game/assets/musique/station.m4a) | Châtelet-Les-Astres |
+| [Au Trou Noir](game/assets/musique/bar.m4a) | le bar de Josiane |
+| [Votre appel est important](game/assets/musique/attente.m4a) | l'administration, et la planète qui n'est pas finie |
+| [Péage galactique](game/assets/musique/route.m4a) | la route |
+| [Édition spéciale permanente](game/assets/musique/tele.m4a) | la chaîne d'info |
+| [Marche républicaine en même temps](game/assets/musique/palais.m4a) | les palais de la République |
+| [Camping des Deux Soleils](game/assets/musique/camping.m4a) | chez Simone |
+| [Forteresse du Cloud](game/assets/musique/forteresse.m4a) | l'acte III |
+| [Le Grand Abordage](game/assets/musique/final.m4a) | le final |
+| [Générique de fin](game/assets/musique/generique.m4a) | à mériter |
+
 ## Jouer
 
 **En ligne** : <https://elzuzu.github.io/orbite-et-chatiment/>
@@ -67,6 +94,8 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
 **Hors ligne** : téléchargez le dépôt, puis ouvrez `game/index.html` (ou double-cliquez sur `JOUER.bat` sous Windows). Aucune connexion n'est nécessaire.
 
 Le jeu est pensé pour un ordinateur, à la souris ou à la manette. Il est testé dans Edge ; Chrome utilise le même moteur. Firefox, Safari et les téléphones n'ont pas été testés, et la manette ne l'a été qu'en simulation.
+
+Le son démarre au premier clic : c'est une règle des navigateurs. Cliquez n'importe où sur l'écran titre pour entendre le thème.
 
 La partie se sauvegarde toute seule, dans le navigateur utilisé. Il y a aussi cinq emplacements manuels.
 
@@ -104,6 +133,8 @@ Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la sc
 | [`game/`](game) | Le jeu complet et autonome. C'est ce dossier qui est mis en ligne. |
 | [`game/js/engine.js`](game/js/engine.js) | Le moteur : salles, déplacements, dialogues, actions. |
 | `game/js/acte*.js` | L'histoire, acte par acte. |
+| [`game/js/audio.js`](game/js/audio.js) | Lecteur de musique avec boucles calées sur la mesure, bruitages, voix. |
+| [`game/js/generiques.js`](game/js/generiques.js) | Générique d'ouverture et karaoké de fin. |
 | [`game/js/interface.js`](game/js/interface.js) | Pensées au curseur, sac, panneaux, clavier, manette. |
 | [`tests/`](tests) | Les joueurs automatiques. |
 | [`art/`](art) | Les consignes données au générateur d'images et les outils de découpe. |
@@ -115,6 +146,7 @@ node tests/solution.js 1 c      # une partie complète, du câble à l'épilogue
 node tests/fuzz.js              # toutes les actions et tous les objets, partout
 node tests/monkey.js 7          # un joueur qui clique au hasard jusqu'à la fin
 node tests/ui.js captures b     # l'interface dans un vrai navigateur (Edge)
+node tests/musique.js captures boucles   # les raccords de boucle, au centième près
 ```
 
 Le site est la branche `gh-pages`, copie de `game/`. Pour la mettre à jour : `git subtree push --prefix game origin gh-pages`.
@@ -125,6 +157,7 @@ Les images brutes (175 Mo) ne sont pas dans le dépôt : `art/tools/build.py` en
 
 - **Scénario, dialogues et code** : écrits pour ce projet avec Claude Code.
 - **Décors, personnages et objets** : images générées par IA, puis détourées et retouchées par script. Quelques personnages et icônes sont dessinés en vectoriel.
+- **Musique** : générée avec Suno. Le thème part d'une mélodie composée pour le jeu ; la chanson de fin a des paroles écrites pour lui.
 - **Inspirations** : les aventures LucasArts, *Return to Monkey Island* pour les commandes, et l'humour des Nuls, des Inconnus et de *Saturday Night Live*. Ce projet n'est affilié à aucun d'eux et n'en reprend ni texte, ni image, ni musique.
 
 C'est une parodie pour adultes. Les personnalités publiques y sont caricaturées sous des noms inventés, et les déclarations qu'on leur prête sont fictives.

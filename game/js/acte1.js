@@ -42,7 +42,7 @@ Tout a commencé il y a trois jours. J'étais livreur. J'avais un toit. Un rêve
 *pose shock
 Et en direct de l'espace, c'est VENDREDI SOIR !`);
   F.prolog = 1; G.started = true;
-  await card('ORBITE & CHÂTIMENT', 'Une aventure de Gontran Lagrange', 4200);
+  await ouverture();
   await card('ACTE I', 'Châtelet-Les-Astres'); G.s.act = 1; await go('appart', 'reveil');
 }
 ITEMS.tel.use = async () => { if (G.s.room === 'vide' && !F.prolog) return appelProlog(); if (G.s.room === 'vide' && F.acte3fin) return appelFin(); G.busy = false; if (UI.hintMenu) UI.hintMenu(); G.busy = true; };
