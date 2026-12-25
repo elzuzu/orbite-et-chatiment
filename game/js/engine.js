@@ -8,7 +8,7 @@ const ROOMS = {}, ITEMS = {}, CHARS = {}, COMBOS = {}, HINTS = [];
 const G = {
   s: null, room: null, busy: false, fast: false, skip: false, held: null, hover: null, hoverItem: null, approach: false, cur: null, quiz: null,
   hero: { x: 960, y: 820, dir: 'f', walk: null, pose: null, hidden: false, phase: 0 }, talk: null, art: null, card: null, fadeA: 0,
-  shake: 0, cam: 0, opts: { music: .55, sfx: .7, voice: .5, speed: 1, voices: true, clicPrise: 0, bulle: 1 }, answers: [], log: [], time: 0, choosing: null,
+  shake: 0, cam: 0, opts: { music: .55, sfx: .7, voice: .5, speed: 1, voices: true, clicPrise: 0, bulle: 1, vie: 1 }, answers: [], log: [], time: 0, choosing: null,
   tmpActors: {}, started: false, showHS: false,
 };
 const EASY = () => G.s && G.s.mode === 't'; // mode Tranquille : énigmes raccourcies
@@ -228,7 +228,7 @@ function vanish(id) { delete G.tmpActors[id]; }
 function toast(t) { if (!HEADLESS) UI.toast(t); }
 
 /* ================= RENDU ================= */
-let cv, cx, bgCache = {};
+let cv, cx;
 function actorRect(a) {
   const c = CHARS[a.c], base = aimg(a), m = frames(base); const hh = a.h || depthH(a.y) * (c.h || 1);
   if (!m) return [a.x - hh * .2, a.y - hh, hh * .4, hh];
@@ -238,10 +238,10 @@ function drawFrame(base, i, x, y, hRef, flip, o = {}) {
   const m = frames(base); if (!m) { cx.fillStyle = '#f0f'; cx.fillRect(x - hRef * .2, y - hRef, hRef * .4, hRef); return; }
   i = Math.min(i, m.length - 1); const f = m[i], im = img(base + '_' + i); if (!im.ok) return;
   const k = hRef / m[0].h, w = f.w * k, h = f.h * k; cx.save(); cx.translate(x, y); cx.scale((flip ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.rot) cx.rotate(o.rot);
-  cx.drawImage(im, -f.ax * k, -h + (f.dy || 0) * k, w, h); cx.restore();
+  if (o.id && anim() && pantin(base, i, o.id, o)) cx.drawImage(P2, 0, 0, f.w + PM * 2, f.h, -(f.ax + PM) * k, -h + (f.dy || 0) * k, w + PM * 2 * k, h); else cx.drawImage(im, -f.ax * k, -h + (f.dy || 0) * k, w, h); cx.restore();
 }
 function shadow(x, y, w) { cx.save(); cx.translate(x, y); cx.scale(1, .2); const gr = cx.createRadialGradient(0, 0, 0, 0, 0, w); gr.addColorStop(0, 'rgba(0,0,10,.5)'); gr.addColorStop(1, 'rgba(0,0,10,0)'); cx.fillStyle = gr; cx.beginPath(); cx.arc(0, 0, w, 0, 7); cx.fill(); cx.restore(); }
-function talkFrame(id, t0, n) { const t = G.time - t0, s = Math.floor(t * 6.5 + Math.sin(t * 3) * .8); const seq = n > 2 ? [1, 0, 1, 1, 0, 1, 2, 2, 1, 0, 2, 1] : [1, 0]; return seq[((s % seq.length) + seq.length) % seq.length]; }
+function talkFrame(id, t0, n) { const t = G.time - t0, s = Math.floor(t * 6.5 + Math.sin(t * 3) * .8); const seq = n > 2 ? [1, 0, 1, 1, 0, 1, 0, 1, 2, 2, 2, 2, 1, 0, 1, 0] : [1, 0]; return seq[((s % seq.length) + seq.length) % seq.length]; }
 function drawActor(a) {
   const c = CHARS[a.c], base = aimg(a), m = frames(base), hh = a.h || depthH(a.y) * (c.h || 1);
   const talking = G.talk && G.talk.actor === a; let i = a.frame != null ? (typeof a.frame === 'function' ? a.frame() : a.frame) : 0; if (talking && m) i = c.solo ? [0, 1, 0, 1][Math.floor((G.time - G.talk.t0) * 6) % 4] : a.talkF ? a.talkF[Math.floor((G.time - G.talk.t0) * 6) % a.talkF.length] : talkFrame(a.id, G.talk.t0, m.length);
@@ -250,15 +250,16 @@ function drawActor(a) {
   if (a.holo || c.holo) { y += Math.sin(G.time * 1.4 + ph) * 9; al = .82 + Math.sin(G.time * 31) * .05 - (Math.random() < .02 ? .35 : 0); } else if (c.float) y += Math.sin(G.time * 1.6 + ph) * 12;
   else if (!a.noShadow && !a.behind) shadow(a.x, a.y - 4, hh * .26);
   cx.globalAlpha = al; if ((a.holo || c.holo) && (a.glow !== false)) { cx.shadowColor = c.glow || '#5f8'; cx.shadowBlur = 38; }
-  drawFrame(base, i, a.x, y, hh, a.flip, { sy: 1 + br, sx: 1 - br * .6 }); cx.shadowBlur = 0; cx.globalAlpha = 1;
+  drawFrame(base, i, a.x, y, hh, a.flip, { sy: 1 + br, sx: 1 - br * .6, id: a.id || a.c, parle: talking, traine: a.holo || c.holo }); cx.shadowBlur = 0; cx.globalAlpha = 1;
 }
 function drawHero() {
   const h = G.hero; if (h.hidden || G.room.noHero) return; const hh = depthH(h.y), talking = G.talk && G.talk.code === 'G'; const tf = talking ? talkFrame('G', G.talk.t0, 2) : 0;
   if (!G.room.noShadow) shadow(h.x, h.y - 3, hh * .28);
-  const fl = h.dir === 'l', sc = n => hh * (HK[n] || 1); const br = { sy: 1 + Math.sin(G.time * 2) * .006 };
-  if (G.room.float) { const y = h.y + Math.sin(G.time * .9) * 16, r = Math.sin(G.time * .5) * .07; drawFrame('hero_float', talking ? (Math.floor(G.time * 6) % 2 ? 1 : 0) : h.pose === 'shock' ? 2 : 0, h.x, y, hh, false, { rot: r }); return; }
+  const fl = h.dir === 'l', sc = n => hh * (HK[n] || 1); const br = { sy: 1 + Math.sin(G.time * 2) * .006, id: 'G', parle: talking }, e = ennui(h, talking || G.busy || h.walk || h.pose || G.choosing || G.time - (h.drive || -9) < .2 || G.room.float);
+  if (G.room.float) { const y = h.y + Math.sin(G.time * .9) * 16, r = Math.sin(G.time * .5) * .07; drawFrame('hero_float', talking ? (Math.floor(G.time * 6) % 2 ? 1 : 0) : h.pose === 'shock' ? 2 : 0, h.x, y, hh, false, { rot: r, id: 'G', parle: talking }); return; }
   if (h.walk || G.time - (h.drive || -9) < .09) { if (h.dir === 'l' || h.dir === 'r') return drawFrame('hero_walk', Math.floor(h.phase) % 8, h.x, h.y, sc('walk'), fl); const b = h.dir === 'b' ? 'hero_back' : 'hero_front'; const p = Math.floor(h.phase * .62) % 4; return drawFrame(b, p, h.x, h.y, sc(h.dir === 'b' ? 'back' : 'front'), false); }
   const P = { reach: 1, crouch: 2, shock: 3, shrug: 4 }; if (h.pose && h.pose in P) return drawFrame('hero_acts', P[h.pose], h.x, h.y, sc('acts'), fl && P[h.pose] < 3, br);
+  if (e === 'shrug') return drawFrame('hero_acts', 4, h.x, h.y, sc('acts'), false, br); if (e) return drawFrame('hero_seed', 2, h.x, h.y, sc('seed'), e === 'l', br);
   if (h.dir === 'b' && !talking) return drawFrame('hero_seed', 3, h.x, h.y, sc('seed'), false, br);
   if (h.dir === 'l' || h.dir === 'r') { if (talking && tf) return drawFrame('hero_acts', 0, h.x, h.y, sc('acts'), fl, br); return drawFrame('hero_seed', 2, h.x, h.y, sc('seed'), fl, br); }
   drawFrame('hero_seed', talking && tf ? 1 : 0, h.x, h.y, sc('seed'), false, br);
@@ -278,25 +279,25 @@ function drawTalk() {
   const port = !G.art && t.code !== 'G' && !t.actor && c.img;
   if (G.art || G.card) { mw = 1500; const L = wrap(t.text, mw); const hh = L.length * lh + 70; cx.fillStyle = 'rgba(5,4,18,.72)'; cx.fillRect(0, H - hh - 34, W, hh + 34); cx.font = 'bold 26px ' + FONT; cx.fillStyle = c.col; cx.globalAlpha = .85; if (t.code !== 'N') cx.fillText(c.n, W / 2, H - hh + 2); cx.globalAlpha = 1; cx.font = 'bold 37px ' + FONT; y = H - hh + 48; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code === 'N') { const L = wrap(t.text, 1300); const hh = L.length * lh + 34; cx.fillStyle = 'rgba(5,4,18,.78)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); y = 40 + 50; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
-  if (port) { const left = !c.right, pw = 430, px = left ? 60 : W - 60 - pw, py = 120, ph = 430; cx.save(); cx.fillStyle = 'rgba(8,10,40,.88)'; round(px, py, pw, ph, 22); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 5; cx.stroke(); cx.clip(); const m = frames(c.img); const i = m ? talkFrame('p', t.t0, m.length) : 0; const hh = c.bust ? ph * 1.02 : ph * 2.05; drawFrame(c.img, i, px + pw / 2, py + (c.bust ? ph + 4 : hh * (c.pk || 1) + 26), hh, false); if (c.tel !== false) { cx.fillStyle = 'rgba(120,255,220,.08)'; for (let yy = py + (G.time * 60 % 8); yy < py + ph; yy += 8) cx.fillRect(px, yy, pw, 3); } cx.restore(); cx.font = 'bold 24px ' + FONT; txt(c.n, px + pw / 2, py + ph + 32, c.col); cx.font = 'bold 37px ' + FONT; const tx = left ? px + pw + 40 + 480 : px - 40 - 480; const L = wrap(t.text, 940); y = py + 130; for (const l of L) { txt(l, tx, y, c.col); y += lh; } return; }
+  if (port) { const left = !c.right, pw = 430, px = left ? 60 : W - 60 - pw, py = 120, ph = 430; cx.save(); cx.fillStyle = 'rgba(8,10,40,.88)'; round(px, py, pw, ph, 22); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 5; cx.stroke(); cx.clip(); const m = frames(c.img); const i = m ? talkFrame('p', t.t0, m.length) : 0; const hh = c.bust ? ph * 1.02 : ph * 2.05; drawFrame(c.img, i, px + pw / 2, py + (c.bust ? ph + 4 : hh * (c.pk || 1) + 26), hh, false, { id: t.code, parle: 1 }); if (c.tel !== false) { cx.fillStyle = 'rgba(120,255,220,.08)'; for (let yy = py + (G.time * 60 % 8); yy < py + ph; yy += 8) cx.fillRect(px, yy, pw, 3); } cx.restore(); cx.font = 'bold 24px ' + FONT; txt(c.n, px + pw / 2, py + ph + 32, c.col); cx.font = 'bold 37px ' + FONT; const tx = left ? px + pw + 40 + 480 : px - 40 - 480; const L = wrap(t.text, 940); y = py + 130; for (const l of L) { txt(l, tx, y, c.col); y += lh; } return; }
   if (t.code !== 'G' && !t.actor) { const mw0 = 1300, L = wrap(t.text, mw0), hh = L.length * lh + 74; cx.fillStyle = 'rgba(8,10,40,.84)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 3; cx.stroke(); cx.font = 'bold 24px ' + FONT; cx.fillStyle = c.col; cx.fillText(c.n, W / 2, 76); cx.font = 'bold 37px ' + FONT; y = 122; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code === 'G') { x = G.hero.x - G.cam; y = G.hero.y - depthH(G.hero.y) - 26; } else { const r = actorRect(t.actor); x = r[0] + r[2] / 2 - G.cam; y = r[1] - 22; }
   let w = 0; for (const l of L0) w = Math.max(w, cx.measureText(l).width); x = Math.max(w / 2 + 24, Math.min(W - w / 2 - 24, x)); y = Math.max(52 + (L0.length - 1) * lh, y); y -= (L0.length - 1) * lh; for (const l of L0) { txt(l, x, y, c.col); y += lh; }
 }
 function txt(l, x, y, col) { cx.lineWidth = 9; cx.strokeStyle = 'rgba(8,5,22,.95)'; cx.strokeText(l, x, y); cx.fillStyle = col; cx.fillText(l, x, y); }
 function round(x, y, w, h, r) { cx.beginPath(); cx.moveTo(x + r, y); cx.arcTo(x + w, y, x + w, y + h, r); cx.arcTo(x + w, y + h, x, y + h, r); cx.arcTo(x, y + h, x, y, r); cx.arcTo(x, y, x + w, y, r); cx.closePath(); }
-function bgImg(r) { const im = img(r.bg); if (!r.filter || !im.ok) return im; const k = r.bg + r.filter; if (!bgCache[k]) { const q = new OffscreenCanvas(r.w || W, H), x = q.getContext('2d'); x.imageSmoothingQuality = 'high'; x.filter = r.filter; x.drawImage(im, 0, 0, q.width, H); const c = q.transferToImageBitmap(); c.ok = true; bgCache[k] = c; } return bgCache[k]; }
 let lastT = 0;
 function frame(ts) {
-  requestAnimationFrame(frame); const dt = Math.min(.05, (ts - lastT) / 1000 || 0); lastT = ts; G.time += dt; if (UI.tick) UI.tick(dt); if (G.s && G.started) G.s.t += dt;
+  requestAnimationFrame(frame); const dt = Math.min(.05, (ts - lastT) / 1000 || 0); vieMesure(ts - lastT); lastT = ts; G.time += dt; if (UI.tick) UI.tick(dt); if (G.s && G.started) G.s.t += dt;
   cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1;
   if (G.card) { cx.fillStyle = '#07051a'; cx.fillRect(0, 0, W, H); cx.textAlign = 'center'; cx.font = 'bold 54px ' + FONT; txt(G.card.a, W / 2, 470, '#ffb347'); cx.font = 'italic bold 84px Georgia,serif'; const L = wrap(G.card.b, 1600); L.forEach((l, i) => txt(l, W / 2, 590 + i * 96, '#fff3d6')); fadeDraw(); return; }
   if (G.plan) { G.plan(cx); fadeDraw(); return; }
-  if (G.art) { const im = img(G.art.name), t = Math.min(1, (G.time - G.art.t0) / 30), k = 1.0 + t * .1; if (im.ok) cx.drawImage(im, -W * (k - 1) / 2, -H * (k - 1) * .4, W * k, H * k); drawTalk(); fadeDraw(); return; }
+  if (G.titre) { const im = decor('title'); if (im.ok) { cx.drawImage(im, 0, 0, W, H); UI.vif(); } fadeDraw(); return; }
+  if (G.art) { const im = decor(G.art.name), t = Math.min(1, (G.time - G.art.t0) / 30), k = 1.03 + t * .1, p = anim() ? Math.sin((G.time - G.art.t0) * .16) : 0; if (im.ok) cx.drawImage(im, -W * (k - 1) * (.5 + .4 * p), -H * (k - 1) * .4, W * k, H * k); drawTalk(); fadeDraw(); return; }
   if (!G.room) { cx.fillStyle = '#07051a'; cx.fillRect(0, 0, W, H); fadeDraw(); return; }
   tickHero(dt); G.cam += (camTarget() - G.cam) * Math.min(1, dt * 4);
   cx.save(); if (G.shake > .3) { cx.translate((Math.random() - .5) * G.shake * 2, (Math.random() - .5) * G.shake * 2); G.shake *= Math.pow(.03, dt); }
-  cx.translate(-G.cam, 0); const bg = bgImg(G.room); if (bg.ok) cx.drawImage(bg, 0, 0, roomW(), H); else { cx.fillStyle = '#223'; cx.fillRect(0, 0, W, H); }
+  cx.translate(-G.cam, 0); const bg = decor(G.room.bg, G.room.filter); if (bg.ok) cx.drawImage(bg, 0, 0, roomW(), H); else { cx.fillStyle = '#223'; cx.fillRect(0, 0, W, H); }
   if (G.room.glitch && Math.random() < .25 && bg.ok) for (let i = 0; i < 5; i++) { const y = Math.random() * H, h = 8 + Math.random() * 40; cx.drawImage(bg, 0, y / H * bg.height, bg.width, h / H * bg.height, (Math.random() - .5) * 120, y, W, h); }
   const ent = []; for (const k in G.room.props) { const p = G.room.props[k]; if (vis(p) && p.img) ent.push([p.z || p.y, () => { const i = img(p.img), r = rectOf(p); if (i.ok) cx.drawImage(i, r[0], r[1], r[2], r[3]); }]); }
   for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.y, drawHero]); for (const f of G.room.fg || []) if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); f.p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.clip(); cx.drawImage(bg, 0, 0, roomW(), H); cx.restore(); }]); ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
@@ -310,6 +311,6 @@ function targets() { const o = []; if (!G.room) return o; for (const src of [G.r
 function hit(x, y) { x += G.cam; let best = null, ba = 1e12; for (const t of targets()) { const r = rectOf(t); if (!r) continue; let ok = t.p ? inPoly(t.p, x, y) : x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; if (!ok) continue; const a = r[2] * r[3] * (t.isActor ? .55 : t.isProp ? .3 : 1) * (t.pri || 1); if (a < ba) { ba = a; best = t; } } return best; }
 
 /* ================= INTERFACE (branchée par interface.js) ================= */
-let UI = { inv() { }, sentence() { }, choices() { }, busy() { }, show() { }, loading() { }, title() { }, toast() { }, fly() { }, muet() { } };
+let UI = { inv() { }, sentence() { }, choices() { }, busy() { }, show() { }, loading() { }, title() { }, toast() { }, fly() { }, muet() { }, vif() { } };
 const CREDITS_SHORT = "ORBITE & CHÂTIMENT — une aventure 100 % originale, écrite et programmée par une IA qui a dit « Vous avez absolument raison ! » 412 fois pendant la production. Hommage affectueux aux jeux d'aventure des années 90. Toute ressemblance avec des personnes réelles est une parodie, et toute ressemblance avec un singe est fortuite, selon nos avocats. Déconseillé aux moins de 16 ans, aux ministres et aux avocats.";
 if (typeof globalThis !== 'undefined') Object.assign(globalThis, { G, F, ROOMS, ITEMS, CHARS, COMBOS, HINTS, FAIL, EXTRA, actes });

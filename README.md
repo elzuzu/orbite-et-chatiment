@@ -61,6 +61,14 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
   </tr>
 </table>
 
+### Ça bouge
+
+![Quatre lieux animés : l'écran titre, le bar du Trou noir, l'entrée du camping et le Village de la File](docs/img/vivant.webp)
+
+Les personnages clignent des yeux, se balancent, tournent la tête, et Gontran s'ennuie si on le laisse planté là. Dans les décors, les lampes oscillent, les rideaux ondulent, le feu crépite, les étoiles scintillent et un vaisseau passe parfois au loin. Les illustrations bougent aussi, l'écran titre compris.
+
+Les images restent fixes : tout est déformé et éclairé en direct par le code. Cela se désactive dans les options, et le jeu s'en passe de lui-même si la machine peine.
+
 ## La bande originale
 
 <table>
@@ -134,6 +142,8 @@ Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la sc
 | [`game/js/engine.js`](game/js/engine.js) | Le moteur : salles, déplacements, dialogues, actions. |
 | `game/js/acte*.js` | L'histoire, acte par acte. |
 | [`game/js/audio.js`](game/js/audio.js) | Lecteur de musique avec boucles calées sur la mesure, bruitages, voix. |
+| [`game/js/vie.js`](game/js/vie.js) | Les animations : paupières, postures, balancements, feux, lueurs. |
+| [`game/js/decors.js`](game/js/decors.js) | Ce qui bouge dans chaque image, zone par zone. |
 | [`game/js/generiques.js`](game/js/generiques.js) | Générique d'ouverture et karaoké de fin. |
 | [`game/js/interface.js`](game/js/interface.js) | Pensées au curseur, sac, panneaux, clavier, manette. |
 | [`tests/`](tests) | Les joueurs automatiques. |

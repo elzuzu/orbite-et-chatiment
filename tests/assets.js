@@ -1,6 +1,6 @@
 // Tous les fichiers graphiques référencés existent-ils ?
 const fs = require('fs'), vm = require('vm'), H = require('./harness'), c = H.load(1), run = s => vm.runInContext(s, c), D = __dirname + '/../game/assets/';
-vm.runInContext(fs.readFileSync(D + 'meta.js', 'utf8').replace('const META', 'globalThis.META'), c); const files = new Set(fs.readdirSync(D)); const miss = new Set(), used = new Set(['meta.js']); const need = f => { used.add(f); if (!files.has(f)) miss.add(f); };
+vm.runInContext(fs.readFileSync(D + 'meta.js', 'utf8').replace('const META', 'globalThis.META'), c); const files = new Set(fs.readdirSync(D)); const miss = new Set(), used = new Set(['meta.js', 'yeux.js']); const need = f => { used.add(f); if (!files.has(f)) miss.add(f); };
 const sheet = n => { const m = run('META')[n]; if (!m) return miss.add('meta:' + n); m.forEach((_, i) => need(`${n}_${i}.webp`)); };
 for (const id of Object.keys(run('ITEMS'))) need(`it_${id}.webp`); for (const id in run('CHARS')) { const i = run('CHARS')[id].img; if (i) sheet(i); } ['hero_seed', 'hero_walk', 'hero_front', 'hero_back', 'hero_acts', 'hero_float'].forEach(sheet);
 const src = fs.readdirSync(__dirname + '/../game/js').map(f => fs.readFileSync(__dirname + '/../game/js/' + f, 'utf8')).join('\n') + fs.readFileSync(__dirname + '/../game/index.html', 'utf8');
