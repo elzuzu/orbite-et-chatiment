@@ -1,11 +1,11 @@
 'use strict';
-/* Bande originale : fichiers de assets/musique. Bruitages, voix et musiques de secours : synthétisés en direct (WebAudio). */
+/* Bande originale : fichiers de assets/musique. Voix : fichiers de assets/voix. Bruitages, voix et musiques de secours : synthétisés en direct (WebAudio). */
 let AC = null, busM, busS, busV, rev, curTrack = null, seqTimer = null, voiceNodes = [];
 const NOTE = {}; ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].forEach((n, i) => { for (let o = 0; o < 8; o++) NOTE[n + o] = 440 * Math.pow(2, (i - 9) / 12 + (o - 4)); });
 const CH = { m: [0, 3, 7], M: [0, 4, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11], d: [0, 3, 6, 9], s: [0, 5, 7], a: [0, 4, 8] };
 function chord(c, oct = 4) { const m = c.match(/^([A-G]#?)(.*)$/); const r = NOTE[m[1] + oct]; return CH[m[2] || 'M'].map(s => r * Math.pow(2, s / 12)); }
 function audioStart() {
-  if (boBloque) { boBloque = false; UI.muet(false); if (boCur) boLance(boCur); }
+  voixDebloque(); if (boBloque) { boBloque = false; UI.muet(false); if (boCur) boLance(boCur); }
   if (HEADLESS || typeof AudioContext === 'undefined') return; if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   AC = new AudioContext(); const comp = AC.createDynamicsCompressor(); comp.connect(AC.destination); busM = AC.createGain(); busS = AC.createGain(); busV = AC.createGain(); [busM, busS, busV].forEach(b => b.connect(comp));
   rev = AC.createConvolver(); const n = AC.sampleRate * 1.8, b = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); } rev.buffer = b; const rg = AC.createGain(); rg.gain.value = .22; rev.connect(rg); rg.connect(busM); audioVol(); if (G.wantMusic) { const w = G.wantMusic; G.wantMusic = curTrack = null; music(w); }
@@ -45,7 +45,7 @@ const BP = { reggae: [[0, 0], null, null, [0, 0], [7, 0], null, [0, 0], null], d
 const DP = { reggae: { k: '....x...', s: '....x...', h: 'x.xxx.xx', r: '..x....x' }, valse: { k: 'x.....', h: '..x.x.' }, bossa: { k: 'x..xx..x', r: 'x..x..x.', x: 'xxxxxxxx' }, euro: { k: 'x...x...', s: '....x...', H: '..x...x.' }, rock: { k: 'x..x.x..', s: '..x...x.', h: 'xxxxxxxx' }, news: { k: 'x..x..x.', x: 'xxxxxxxx', b: '....x..x' }, march: { s: 'x..xx.xx', k: 'x...x...' }, cumbia: { k: 'x...x...', x: 'x.xxx.xx', b: '..x...x.', r: '......xx' }, indus: { k: 'x..x..x.', s: '....x...', r: 'x.x.x.xx' } };
 /* ---------- bande originale : balises audio, pour marcher aussi en ouvrant index.html sans serveur ----------
    a, b : points de boucle en secondes (arrivé à b, une seconde lecture reprend à a en fondu) ; une : jouée une seule fois ; sinon, reprise du début. */
-const BO = { titre: {}, ouverture: { une: 1 }, generique: { une: 1 }, station: { a: 22.787, b: 112.381 }, espace: { a: 32.211, b: 107.029 }, bar: { a: 5.571, b: 96.515 }, route: { a: 15.152, b: 87.326 }, tele: { a: 8.92, b: 95.368 }, palais: { a: 22.672, b: 96.986 }, camping: { a: 23.3, b: 118.438 }, forteresse: { a: 20.295, b: 122.099 }, final: { a: 46.62, b: 128.72 }, attente: { a: 15.007, b: 91.811 } };
+const BO = { titre: {}, ouverture: { une: 1, de: 33.6 }, generique: { une: 1 }, station: { a: 22.787, b: 112.381 }, espace: { a: 32.211, b: 107.029 }, bar: { a: 5.571, b: 96.515 }, route: { a: 15.152, b: 87.326 }, tele: { a: 8.92, b: 95.368 }, palais: { a: 22.672, b: 96.986 }, camping: { a: 23.3, b: 118.438 }, forteresse: { a: 20.295, b: 122.099 }, final: { a: 46.62, b: 128.72 }, attente: { a: 15.007, b: 91.811 } };
 const BOALIAS = { bureau: 'attente', lorem: 'attente', voyante: 'espace', doux: 'espace' };
 let boCur = null, boL = [], boT = null, boBloque = false; const boPos = {}, boKo = {};
 function boPiste(nom, t) {
@@ -53,13 +53,14 @@ function boPiste(nom, t) {
   e.onerror = () => { boKo[nom] = 1; console.warn('musique manquante', nom); boL = boL.filter(q => q !== p); if (boCur === p) { boCur = null; const n = curTrack; curTrack = null; music(n); } }; return p;
 }
 function boLance(p) { const r = p.e.play(); if (r) r.catch(e => { if (e.name === 'NotAllowedError' && boCur === p) { boBloque = true; UI.muet(true); } }); }
-function boJoue(nom) { boStop(BO[nom].une ? .35 : 1.2); const d = BO[nom], q = boPos[nom], p = boPiste(nom, d.b && q < d.b - 2 ? q : 0); p.v = d.b ? 1 : 12; boCur = p; boL.push(p); boLance(p); if (!boT) boT = setInterval(boTic, 40); }
+function boJoue(nom) { boStop(BO[nom].une ? .35 : 1.2); const d = BO[nom], q = boPos[nom], p = boPiste(nom, d.b && q < d.b - 2 ? q : d.de || 0); p.v = d.b ? 1 : 12; boCur = p; boL.push(p); boLance(p); if (!boT) boT = setInterval(boTic, 40); }
 function boStop(s = 1.2) { const p = boCur; if (!p) return; if (p.d.b) boPos[p.nom] = p.e.currentTime; p.but = 0; p.v = 1 / s; boCur = null; }
 function boTemps(nom) { return boCur && boCur.nom === nom && !boCur.e.paused && boCur.e.currentTime > 0 ? boCur.e.currentTime : null; }
 let boDer = 0;
 function boTic() {
   const now = performance.now(), dt = Math.min(.2, (now - boDer) / 1000); boDer = now;
-  for (const p of [...boL]) { p.g = p.but > p.g ? Math.min(p.but, p.g + dt * p.v) : Math.max(p.but, p.g - dt * p.v); p.e.volume = Math.max(0, Math.min(1, Math.sin(p.g * Math.PI / 2) * G.opts.music * (p.d.b ? .5 : .8))); if (!p.but && !p.g && p !== boCur && !p.att) { p.e.pause(); boL.splice(boL.indexOf(p), 1); } }
+  VX.duck += ((VX.cur ? .55 : 1) - VX.duck) * Math.min(1, dt * 7);   /* la musique s'efface un peu quand on parle */
+  for (const p of [...boL]) { p.g = p.but > p.g ? Math.min(p.but, p.g + dt * p.v) : Math.max(p.but, p.g - dt * p.v); p.e.volume = Math.max(0, Math.min(1, Math.sin(p.g * Math.PI / 2) * VX.duck * G.opts.music * (p.d.b ? .5 : .8))); if (!p.but && !p.g && p !== boCur && !p.att) { p.e.pause(); boL.splice(boL.indexOf(p), 1); } }
   const p = boCur; if (!p) { if (!boL.length) { clearInterval(boT); boT = null; } return; } const t = p.e.currentTime, d = p.d;
   if (d.b) {
     if (!p.suite && t > d.b - 8) p.suite = boPiste(p.nom, d.a - 2.4); const s = p.suite; if (!s) return;
@@ -68,7 +69,7 @@ function boTic() {
     if (s.on && t >= d.b - .03) { s.att = 0; s.but = 1; s.v = 12; p.but = 0; p.v = 2.5; boCur = s; }
   } else if (!d.une && p.e.ended) { p.e.currentTime = 0; boLance(p); }
 }
-if (!HEADLESS) document.addEventListener('visibilitychange', () => { if (document.hidden) { boL.forEach(p => p.e.pause()); if (AC) AC.suspend(); } else { boL.forEach(p => { if (p.but) boLance(p); }); if (AC) AC.resume(); } });
+if (!HEADLESS) document.addEventListener('visibilitychange', () => { if (VX.cur) { if (document.hidden) VX.cur.pause(); else VX.cur.play().catch(() => { }); } if (document.hidden) { boL.forEach(p => p.e.pause()); if (AC) AC.suspend(); } else { boL.forEach(p => { if (p.but) boLance(p); }); if (AC) AC.resume(); } });
 function music(name) {
   if (curTrack === name && (AC || boCur)) return; const bo = BOALIAS[name] || name;
   if (typeof Audio !== 'undefined' && BO[bo] && !boKo[bo]) { curTrack = name; G.wantMusic = null; clearInterval(seqTimer); if (!boCur || boCur.nom !== bo) boJoue(bo); return; }
@@ -86,6 +87,27 @@ function sfx(n) {
   if (!AC || G.fast) return; const t = AC.currentTime, b = { bus: busS }; const o = (ty, f, dt, d, v, x) => osc(ty, f, t + dt, d, v, Object.assign({}, b, x));
   ({ pick() { o('square', 520, 0, .07, .12); o('square', 780, .07, .1, .12); o('square', 1040, .15, .16, .1); }, click() { o('square', 900, 0, .03, .08); }, zip() { o('sawtooth', 240, 0, .16, .06, { to: 900, lp: 2600 }); }, step() { hit_(t, 'b', .05, busS); }, door() { o('sawtooth', 90, 0, .35, .16, { to: 260, lp: 900 }); hit_(t + .33, 'b', .5, busS); }, boom() { o('sine', 90, 0, .9, .8, { to: 28 }); for (let i = 0; i < 5; i++) hit_(t + i * .05, 's', .5 - i * .08, busS); }, card() { [220, 277, 330, 440].forEach((f, i) => o('sawtooth', f, i * .13, .7, .12, { lp: 1800 })); o('sine', 55, .5, 1, .5); }, tada() { [523, 659, 784, 1047].forEach((f, i) => o('sawtooth', f, i * .09, i === 3 ? .7 : .12, .13, { lp: 3000 })); }, fail() { o('sawtooth', 311, 0, .25, .15, { lp: 1400 }); o('sawtooth', 294, .27, .25, .15, { lp: 1400 }); o('sawtooth', 277, .54, .25, .15, { lp: 1400 }); o('sawtooth', 262, .81, .8, .15, { lp: 1400, vib: .02 }); }, cash() { hit_(t, 'h', .5, busS); o('sine', 1800, .06, .3, .2); o('sine', 2400, .12, .5, .2); }, bip() { o('square', 1200, 0, .09, .1); }, err() { o('square', 160, 0, .16, .2); o('square', 120, .18, .28, .2); }, alarm() { for (let i = 0; i < 6; i++) o('square', i % 2 ? 620 : 880, i * .22, .2, .12); }, flush() { const s = noise(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.setValueAtTime(1800, t); f.frequency.exponentialRampToValueAtTime(200, t + 1.8); s.connect(f); f.connect(g); env(g, t, .1, 1.8, .5); g.connect(busS); s.start(t); s.stop(t + 2.1); }, zap() { o('sawtooth', 1600, 0, .35, .2, { to: 90, vib: .2, vr: 40 }); }, magic() { for (let i = 0; i < 9; i++) o('sine', 600 + i * 170, i * .06, .4, .09); }, laugh() { [210, 190, 175, 160, 140].forEach((f, i) => o('sawtooth', f, i * .19, .15, .22, { lp: 900, vib: .05 })); }, crowd() { for (let i = 0; i < 26; i++) hit_(t + Math.random() * 1.5, 'r', .12 + Math.random() * .15, busS); }, hum() { o('sawtooth', 60, 0, 1.6, .2, { lp: 300, to: 130 }); }, splash() { hit_(t, 'H', 1, busS); hit_(t + .06, 's', .6, busS); }, stamp() { hit_(t, 'b', 1.2, busS); hit_(t, 's', .7, busS); }, ring() { for (let i = 0; i < 2; i++) { o('sine', 480, i * .6, .38, .14); o('sine', 620, i * .6, .38, .14); } }, burp() { o('sawtooth', 110, 0, .9, .35, { to: 62, lp: 600, vib: .1, vr: 24 }); }, wind() { const s = noise(), f = AC.createBiquadFilter(), g = AC.createGain(); f.type = 'bandpass'; f.frequency.value = 500; s.connect(f); f.connect(g); env(g, t, .6, 2, .3); g.connect(busS); s.start(t); s.stop(t + 2.8); }, pub() { [784, 988, 1175, 1568].forEach((f, i) => o('triangle', f, i * .1, .16, .25)); } }[n] || (() => { }))();
 }
-/* voix : babillage syllabique, timbre par personnage */
+/* ---------- voix enregistrées ---------- une réplique (ou un morceau de réplique longue) = un fichier, nommé d'après le personnage et le texte exact */
+function cleVoix(code, t) { let a = 0xdeadbeef, b = 0x41c6ce57; for (const ch of code + ':' + t) { const c = ch.codePointAt(0); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ a >>> 16, 2246822507) ^ Math.imul(b ^ b >>> 13, 3266489909); b = Math.imul(b ^ b >>> 16, 2246822507) ^ Math.imul(a ^ a >>> 13, 3266489909); return (4294967296 * (1048575 & b) + (a >>> 0)).toString(36).padStart(10, '0'); }
+const VX = { L: [], cur: null, duck: 1, muet: 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQIAAACAgA==' };
+const voixOn = () => !HEADLESS && !G.fast && !G.skip && G.opts.voice > 0 && G.opts.enreg !== 0 && typeof VOIX !== 'undefined';
+/* quatre lecteurs qui tournent, débloqués au premier clic (iOS l'exige) : celui qui parle, et les suivants qui chargent d'avance */
+function voixDebloque() { if (HEADLESS || VX.L.length || typeof Audio === 'undefined') return; for (let i = 0; i < 4; i++) { const e = new Audio(VX.muet); e.preload = 'auto'; e.n = 0; const r = e.play(); if (r) r.catch(() => { }); VX.L.push(e); } }
+function voixPrete(code, t) {
+  if (!voixOn()) return null; const k = cleVoix(code, t); if (!VOIX[k]) return null; voixDebloque();
+  let e = VX.L.find(q => q.k === k); if (!e) { e = VX.L.filter(q => q !== VX.cur).sort((a, b) => a.n - b.n)[0]; e.k = k; e.src = `assets/voix/${k}.m4a`; e.load(); } e.n = ++VX.n || (VX.n = 1); return e;
+}
+/* joue la réplique et attend sa fin (ou un clic) ; false s'il n'y a pas d'enregistrement utilisable */
+function voixJoue(code, t) {
+  const e = voixPrete(code, t); if (!e) return Promise.resolve(false); const d = VOIX[e.k] * 10, v = Math.max(.8, Math.min(1.8, G.opts.speed));
+  return new Promise(fin => {
+    let garde, pause, clos = 0; const rend = ok => { if (clos) return; clos = 1; clearTimeout(garde); clearTimeout(pause); if (waiter === passe) waiter = null; e.onended = e.onerror = null; if (VX.cur === e) { e.pause(); VX.cur = null; } fin(ok); }, passe = () => rend(true);
+    const veille = (ms, der) => { garde = setTimeout(() => { if (document.hidden) return veille(500, der); if (der || !e.currentTime) rend(e.currentTime > 0); else veille(ms2, 1); }, ms); }, ms2 = d / v + 2000;   /* rien au bout de 1,5 s (réseau en panne) : babillage */
+    VX.cur = e; waiter = passe; e.volume = Math.min(1, G.opts.voice * 1.8); e.playbackRate = v; try { if (e.currentTime) e.currentTime = 0; } catch (x) { }
+    e.onended = () => { pause = setTimeout(passe, 160 / v); }; e.onerror = () => { console.warn('voix illisible', e.k); e.k = null; rend(false); }; veille(1500);
+    const r = e.play(); if (r) r.catch(x => { if (x.name !== 'AbortError') rend(false); });
+  });
+}
+/* voix de secours : babillage syllabique, timbre par personnage */
 function voice(c, text) { voiceStop(); if (!AC || G.fast || !c || c.pitch === 0) return; const base = 165 * (c.pitch || 1), syl = Math.min(34, Math.ceil(text.length / 3.6)); let t = AC.currentTime + .02; const seed = text.length; for (let i = 0; i < syl; i++) { const f = base * (1 + .16 * Math.sin(i * 1.7 + seed) + (text.endsWith('?') && i > syl - 4 ? .3 : 0)), d = .075 + ((i * 7 + seed) % 5) * .008; const fo = 500 + ((i * 53 + seed * 7) % 9) * 170; const n = AC.createOscillator(), q = AC.createBiquadFilter(), g = AC.createGain(); n.type = c.wave || 'sawtooth'; n.frequency.setValueAtTime(f * 1.06, t); n.frequency.linearRampToValueAtTime(f * .95, t + d); q.type = 'bandpass'; q.Q.value = 3.2; q.frequency.setValueAtTime(fo, t); q.frequency.linearRampToValueAtTime(fo * 1.3, t + d); n.connect(q); q.connect(g); g.connect(busV); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.5, t + .014); g.gain.exponentialRampToValueAtTime(.001, t + d); n.start(t); n.stop(t + d + .02); voiceNodes.push(n); t += d + .02 + (i % 6 === 5 ? .07 : 0); } }
 function voiceStop() { for (const n of voiceNodes) try { n.stop(); } catch (e) { } voiceNodes = []; }

@@ -1,0 +1,38 @@
+[
+ {
+  "out": "cs_livreur",
+  "ar": "16:9",
+  "refs": [
+   "cs_fuite.png",
+   "hero_seed.png"
+  ],
+  "prompt": "Hand-painted 2D cartoon style for an ADULT animated comedy adventure game: bold dark ink contour lines of varying width, wonky exaggerated perspective, crooked shapes, saturated moody light with deep indigo and teal shadows and warm orange and magenta light pools, visible gouache brush texture, dense funny details. Modern crisp high-end digital painting that evokes early-90s painted point-and-click adventure backdrops. Use the first reference image for the painting style and line quality; use the second reference image for the exact design of the character. Cinematic cartoon illustration, wide 16:9: GONTRAN, exactly the young man of the reference image: lanky and clumsy, tall messy dark-brown curly hair, big nose, pathetic thin moustache, freckles, worn turquoise delivery jacket with orange stripes, mustard-yellow scarf, purple cargo trousers, mismatched boots (left red, right brown), big square bright-yellow delivery cube backpack rides a pathetic rusty flying moped in space traffic near a decrepit ring-shaped space station with tiny lit windows. He looks shocked and outraged, one arm stretched out, because a sleek smug white delivery drone with one glowing red camera eye and small metal claws has just snatched the sushi box from his hands and flies past him; sushi, chopsticks and soy sauce drops float in zero gravity; behind them a long queue of honking old space cars at a toll barrier. Dynamic diagonal composition, epic and pathetic. Compose for a slow camera move: main subject readable, some free dark space in the lower fifth for subtitles. No text, no letters, no logo, no watermark anywhere."
+ },
+ {
+  "out": "cs_reve",
+  "ar": "16:9",
+  "refs": [
+   "cs_resurrection.png",
+   "hero_seed.png"
+  ],
+  "prompt": "Hand-painted 2D cartoon style for an ADULT animated comedy adventure game: bold dark ink contour lines of varying width, wonky exaggerated perspective, crooked shapes, saturated moody light with deep indigo and teal shadows and warm orange and magenta light pools, visible gouache brush texture, dense funny details. Modern crisp high-end digital painting that evokes early-90s painted point-and-click adventure backdrops. Use the first reference image for the painting style and line quality; use the second reference image for the exact design of the character. Cinematic cartoon illustration, wide 16:9: GONTRAN, exactly the young man of the reference image: lanky and clumsy, tall messy dark-brown curly hair, big nose, pathetic thin moustache, freckles, worn turquoise delivery jacket with orange stripes, mustard-yellow scarf, purple cargo trousers, mismatched boots (left red, right brown), big square bright-yellow delivery cube backpack (without his backpack) stands heroically on the edge of a small unmade bed in his tiny shabby space capsule apartment at night, chin up, eyes shining with hope: he wears an opened greasy pizza box folded as a pirate tricorn hat, a colander strainer as breastplate, and brandishes a toilet brush as a sword. A desk lamp on the floor projects behind him on the wall a gigantic magnificent shadow of a real heroic pirate captain with a feathered hat and a sabre. Through a round porthole: stars and a purple nebula. Laundry, instant noodle cups, unpaid bills on the floor. Touching and ridiculous. Compose for a slow camera move: main subject readable, some free dark space in the lower fifth for subtitles. No text, no letters, no logo, no watermark anywhere."
+ },
+ {
+  "out": "cs_clic",
+  "ar": "16:9",
+  "refs": [
+   "cs_resurrection.png",
+   "hero_seed.png"
+  ],
+  "prompt": "Hand-painted 2D cartoon style for an ADULT animated comedy adventure game: bold dark ink contour lines of varying width, wonky exaggerated perspective, crooked shapes, saturated moody light with deep indigo and teal shadows and warm orange and magenta light pools, visible gouache brush texture, dense funny details. Modern crisp high-end digital painting that evokes early-90s painted point-and-click adventure backdrops. Use the first reference image for the painting style and line quality; use the second reference image for the exact design of the character. Cinematic cartoon illustration, wide 16:9, suspense: extreme close-up over the shoulder of GONTRAN, exactly the young man of the reference image: lanky and clumsy, tall messy dark-brown curly hair, big nose, pathetic thin moustache, freckles, worn turquoise delivery jacket with orange stripes, mustard-yellow scarf, purple cargo trousers, mismatched boots (left red, right brown), big square bright-yellow delivery cube backpack in a dark room, his face lit from below in toxic green, smiling innocently and trustingly, his big index finger one centimetre away from an enormous glowing green push button on an old computer kiosk; the button is decorated with a chocolate-chip cookie symbol. In the dark reflection of the curved screen, behind the button, the immense translucent toxic-green ghost face of a bearded pirate with a tricorn hat watches the finger and licks his lips with greed. High tension, horror-movie light, very funny. Compose for a slow camera move: main subject readable, some free dark space in the lower fifth for subtitles. No text, no letters, no logo, no watermark anywhere."
+ },
+ {
+  "out": "cs_barbe",
+  "ar": "16:9",
+  "refs": [
+   "cs_resurrection.png",
+   "cs_maman.png"
+  ],
+  "prompt": "Hand-painted 2D cartoon style for an ADULT animated comedy adventure game: bold dark ink contour lines of varying width, wonky exaggerated perspective, crooked shapes, saturated moody light with deep indigo and teal shadows and warm orange and magenta light pools, visible gouache brush texture, dense funny details. Modern crisp high-end digital painting that evokes early-90s painted point-and-click adventure backdrops. Use the first reference image ONLY for the painting style and line quality, not for its content. Cinematic cartoon illustration, wide 16:9, flashback to a golden age: a huge original cartoon pirate captain, alive (NOT a ghost, NOT green, natural ruddy skin), barrel chest, very long foaming WHITE beard made of soap bubbles, black tricorn hat with a skull badge, long dark-blue captain's coat with gold epaulettes over a black turtleneck, one peg leg, dazzling salesman grin; an invented caricature that resembles no real person. He stands on the prow of a magnificent golden flying galleon whose sails are gigantic iridescent soap bubbles, sailing through warm orange clouds at sunset above a glittering city. He opens his arms to a crowd of dazzled rich investors in suits who throw banknotes and purses at him; two pirate sailors collect the money with butterfly nets; a big upward zigzag arrow made of brass is nailed to the mast. Epic, greedy and very funny. Compose for a slow camera move: main subject readable, some free dark space in the lower fifth for subtitles. No text, no letters, no logo, no watermark anywhere."
+ }
+]

@@ -8,7 +8,7 @@ const ROOMS = {}, ITEMS = {}, CHARS = {}, COMBOS = {}, HINTS = [];
 const G = {
   s: null, room: null, busy: false, fast: false, skip: false, held: null, hover: null, hoverItem: null, approach: false, cur: null, quiz: null,
   hero: { x: 960, y: 820, dir: 'f', walk: null, pose: null, hidden: false, phase: 0 }, talk: null, art: null, card: null, fadeA: 0,
-  shake: 0, cam: 0, opts: { music: .55, sfx: .7, voice: .5, speed: 1, voices: true, clicPrise: 0, bulle: 1, vie: 1 }, answers: [], log: [], time: 0, choosing: null,
+  shake: 0, cam: 0, opts: { music: .55, sfx: .7, voice: .5, speed: 1, enreg: 1, clicPrise: 0, bulle: 1, vie: 1 }, answers: [], log: [], time: 0, choosing: null,
   tmpActors: {}, started: false, showHS: false,
 };
 const EASY = () => G.s && G.s.mode === 't'; // mode Tranquille : énigmes raccourcies
@@ -52,12 +52,11 @@ async function say(code, text) {
   if (G.onSay) G.onSay(code, text);
   if (G.fast || G.skip) return;
   const parts = splitText(text);
-  for (const p of parts) {
-    if (G.skip) break;
+  for (const [i, p] of parts.entries()) {
+    if (G.skip) break; const enreg = voixJoue(code, p); if (parts[i + 1]) voixPrete(code, parts[i + 1]);
     G.talk = { code, text: p, t0: G.time, actor: code === 'G' ? null : actorOf(code) };
-    voice(c, p);
-    await waitSkippable((750 + p.length * 52) / G.opts.speed);
-    voiceStop(); G.talk = null;
+    if (!await enreg && !G.skip) { if (!voixOn() || /[a-zà-ÿ0-9]/i.test(p.replace(/\*[^*]*\*/g, ''))) voice(c, p); await waitSkippable((750 + p.length * 52) / G.opts.speed); voiceStop(); }
+    G.talk = null;
     if (!G.skip) await wait(60);
   }
 }
@@ -65,8 +64,9 @@ function splitText(t) { if (t.length <= 170) return [t]; const out = []; let cur
 
 /* Mini-langage de dialogue: "CODE: texte" par ligne, "*commande args" pour la mise en scène */
 async function D(src) {
-  for (let line of String(src).split('\n')) {
-    line = line.trim(); if (!line) continue;
+  const L = String(src).split('\n').map(l => l.trim()).filter(Boolean);
+  for (const [i, line] of L.entries()) {
+    const apres = L.slice(i + 1).find(l => l[0] !== '*'); if (apres && voixOn()) { const m = apres.match(/^([A-Z][A-Z0-9]{0,5}): ?(.*)$/); setTimeout(() => voixPrete(...m ? [m[1], splitText(m[2])[0]] : ['G', splitText(apres)[0]]), 30); }
     if (line[0] === '*') { const [cmd, ...a] = line.slice(1).split(' '); const v = a.join(' ');
       if (cmd === 'sfx') sfx(v); else if (cmd === 'wait') await wait(+v); else if (cmd === 'shake') shake(+v || 14); else if (cmd === 'pose') G.hero.pose = v || null; else if (cmd === 'face') G.hero.dir = v; else if (cmd === 'set') F[v] = 1; else if (cmd === 'give') give(v); else if (cmd === 'lose') lose(...a); else if (cmd === 'music') music(v); else if (cmd === 'walk') await walkTo(+a[0], +a[1], a[2]); else throw new Error('commande inconnue ' + line);
       continue; }
@@ -181,7 +181,7 @@ async function perform2(verb, t, item) {
   if (item) {
     if (obj) { const c = COMBOS[item + '+' + t.id]; if (c) return run(c, key + item); return g(pick1(FAIL.combo)); }
     const on = t.on || {}; if (on[item]) return run(on[item], key + item); if (on['*']) return run(on['*'], key + '*');
-    if (t.isActor) return g(pick1(FAIL.giveActor).replace('%i', ITEMS[item].n).replace('%n', nameOf(t)));
+    if (t.isActor) return g(pick1(FAIL.giveActor).replace('%n', nameOf(t)));
     return g(pick1(FAIL.useWith));
   }
   if (top) { const k = cle(t, verb); G.s.seen[k] = (G.s.seen[k] || 0) + 1; }
@@ -204,7 +204,7 @@ const FAIL = {
   give: ["Je donne à qui ? À ça ? Même les impôts ont un guichet."],
   combo: ["Ces deux-là n'ont rien à se dire. Comme mes parents.", "On n'est pas dans un crossover à 400 millions de budget.", "J'ai frotté l'un contre l'autre. J'ai eu un peu honte.", "Ça ne va pas ensemble. Ça n'a jamais empêché les gouvernements, mais moi, si.", "Non. Mais si vous écrivez un guide, mettez que j'ai essayé."],
   useWith: ["Ça ne donne rien. À part de moi une image dégradée.", "Non. La logique des jeux d'aventure a des limites, et vous venez de les visiter.", "J'ai essayé d'imaginer. J'ai eu une migraine.", "Pas avec ça. Pas ici. Pas devant tout le monde.", "Bien tenté. Le game designer n'y avait pas pensé non plus."],
-  giveActor: ["%n n'en veut pas. Ça tombe bien, moi non plus.", "%n regarde « %i » comme on regarde un éclair au chocolat dans un urinoir.", "Je garde ça. Mes relations humaines ne se monnayent pas. Pas à ce tarif.", "%n fait semblant de ne pas me voir. C'est un talent que je provoque."],
+  giveActor: ["%n n'en veut pas. Ça tombe bien, moi non plus.", "%n regarde ça comme on regarde un éclair au chocolat dans un urinoir.", "Je garde ça. Mes relations humaines ne se monnayent pas. Pas à ce tarif.", "%n fait semblant de ne pas me voir. C'est un talent que je provoque."],
   takeActor: ["Le kidnapping, c'est en deuxième année de piraterie.", "Je ne prends pas les gens. Ni au sac, ni au sérieux."],
   pushActor: ["Pousser les gens, c'est mal. Sauf dans les soldes.", "J'ai un bras de livreur et un courage de livreur. Non."],
   pullActor: ["Il y a une procédure pour ça, et elle finit aux prud'hommes."],
@@ -277,7 +277,7 @@ const FONT = '"Trebuchet MS","Segoe UI",Verdana,sans-serif';
 function drawTalk() {
   const t = G.talk; if (!t) return; const c = CHARS[t.code]; cx.font = 'bold 37px ' + FONT; cx.textAlign = 'center'; cx.lineJoin = 'round'; let x, y, mw = 760; const L0 = wrap(t.text, mw); const lh = 45;
   const port = !G.art && t.code !== 'G' && !t.actor && c.img;
-  if (G.art || G.card) { mw = 1500; const L = wrap(t.text, mw); const hh = L.length * lh + 70; cx.fillStyle = 'rgba(5,4,18,.72)'; cx.fillRect(0, H - hh - 34, W, hh + 34); cx.font = 'bold 26px ' + FONT; cx.fillStyle = c.col; cx.globalAlpha = .85; if (t.code !== 'N') cx.fillText(c.n, W / 2, H - hh + 2); cx.globalAlpha = 1; cx.font = 'bold 37px ' + FONT; y = H - hh + 48; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
+  if (G.art || G.card || G.plan) { mw = 1500; let L = wrap(t.text, mw); if (L.length > 1) { const n = L.length, w = cx.measureText(t.text).width / n; for (let q = w + 10; q < mw; q += 40) { const M = wrap(t.text, q); if (M.length === n) { L = M; break; } } } const hh = L.length * lh + 70; cx.fillStyle = 'rgba(5,4,18,.72)'; cx.fillRect(0, H - hh - 34, W, hh + 34); cx.font = 'bold 26px ' + FONT; cx.fillStyle = c.col; cx.globalAlpha = .85; if (t.code !== 'N') cx.fillText(c.n, W / 2, H - hh + 2); cx.globalAlpha = 1; cx.font = 'bold 37px ' + FONT; y = H - hh + 48; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (t.code === 'N') { const L = wrap(t.text, 1300); const hh = L.length * lh + 34; cx.fillStyle = 'rgba(5,4,18,.78)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); y = 40 + 50; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }
   if (port) { const left = !c.right, pw = 430, px = left ? 60 : W - 60 - pw, py = 120, ph = 430; cx.save(); cx.fillStyle = 'rgba(8,10,40,.88)'; round(px, py, pw, ph, 22); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 5; cx.stroke(); cx.clip(); const m = frames(c.img); const i = m ? talkFrame('p', t.t0, m.length) : 0; const hh = c.bust ? ph * 1.02 : ph * 2.05; drawFrame(c.img, i, px + pw / 2, py + (c.bust ? ph + 4 : hh * (c.pk || 1) + 26), hh, false, { id: t.code, parle: 1 }); if (c.tel !== false) { cx.fillStyle = 'rgba(120,255,220,.08)'; for (let yy = py + (G.time * 60 % 8); yy < py + ph; yy += 8) cx.fillRect(px, yy, pw, 3); } cx.restore(); cx.font = 'bold 24px ' + FONT; txt(c.n, px + pw / 2, py + ph + 32, c.col); cx.font = 'bold 37px ' + FONT; const tx = left ? px + pw + 40 + 480 : px - 40 - 480; const L = wrap(t.text, 940); y = py + 130; for (const l of L) { txt(l, tx, y, c.col); y += lh; } return; }
   if (t.code !== 'G' && !t.actor) { const mw0 = 1300, L = wrap(t.text, mw0), hh = L.length * lh + 74; cx.fillStyle = 'rgba(8,10,40,.84)'; round(W / 2 - 700, 40, 1400, hh, 16); cx.fill(); cx.strokeStyle = c.col; cx.lineWidth = 3; cx.stroke(); cx.font = 'bold 24px ' + FONT; cx.fillStyle = c.col; cx.fillText(c.n, W / 2, 76); cx.font = 'bold 37px ' + FONT; y = 122; for (const l of L) { txt(l, W / 2, y, c.col); y += lh; } return; }

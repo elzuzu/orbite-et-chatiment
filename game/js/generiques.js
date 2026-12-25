@@ -1,44 +1,82 @@
 'use strict';
-/* Générique d'ouverture (calé sur les mesures du thème) et générique de fin (karaoké). Échap ou Start : passer. */
-const OUV = [
-  [.36, 'bg_vide', 'hero_front_0', 'GONTRAN LAGRANGE', 'dans son propre rôle, faute de mieux'],
-  [3.46, 'bg_bar', 'npc_josiane_0', 'JOSIANE', 'trois yeux, zéro patience'],
-  [6.51, 'bg_openspace', 'npc_enzo_0', 'ENZO', 'stagiaire (non rémunéré)'],
-  [9.54, 'bg_toilettes', 'npc_pq_0', 'PQ-42', 'dans le rôle de la dignité'],
-  [12.57, 'bg_quai', 'npc_dede_0', 'DÉDÉ', 'en pause depuis sept ans'],
-  [15.6, 'bg_filetete', 'npc_kevin_0', 'KÉVIN', 'premier de la file, et fier de l\'être'],
-  [18.64, 'bg_campmobil', 'npc_simone_0', 'SIMONE BULLE', 'et son quatre-quarts'],
-  [21.7, 'bg_tvplateau', 'npc_avis_0', 'JEAN-MICHEL AVIS', 'expert en tout, spécialiste du reste'],
-  [24.76, 'bg_schro', 'npc_schro_0', 'MADAME SCHRÖDINGER', 'présente et absente'],
-  [27.94, 'bg_asshall', 'npc_micron_0', 'LE PRÉSIDENT MICRON', 'en même temps'],
-  [31.06, 'bg_peage', null, 'ET L\'AUTOROUTE', 'dans le rôle du racket'],
-  [33.76, null, null, 'Toute ressemblance avec l\'année 2026', 'est entièrement de sa faute.'],
-  [38.2, 'title', null, '', ''],
+/* Récit d'ouverture (raconté, illustré), titre (calé sur le final du thème) et générique de fin (karaoké). Échap ou Start : passer. */
+/* im : décor ; cam : zoom, x, y au début puis à la fin (-1 à gauche ou en haut, 1 à droite ou en bas) ; mus : musique à partir d'ici ; choc : secousse à l'arrivée du plan */
+const RECIT = [
+  { im: 'cs_barbe', mus: 'titre', cam: [1.42, -.75, -.7, 1.05, 0, 0], bulles: 1, t: `N: En l'an 2026, le plus grand pirate du monde s'appelait Barbe-Bulle.
+N: Il n'attaquait pas les navires. Il leur proposait d'investir.` },
+  { im: 'cs_tresor', cam: [1.06, 0, 0, 1.36, .15, -.35], t: `N: Avec l'argent des autres, il s'offrit un trésor : la Grosse Barrette. Une mémoire si vive qu'elle contient le monde entier.
+N: Celui qui la possède peut tout réécrire. L'Histoire. La physique. Son CV.` },
+  { im: 'cs_bulle', choc: 34, cam: [1.6, 0, -.1, 1.05, 0, 0], bulles: 1, t: `*wait 500
+N: Puis la Bulle éclata. Barbe-Bulle aussi.
+N: On retrouva son chapeau. Jamais la Barrette.` },
+  { im: 'bg_serveurs', mus: 'espace', cam: [1.08, .5, 0, 1.3, 0, -.2], qui: 'BUL', t: `N: On raconte que son esprit erre encore dans le Cloud. Pour le libérer, il suffirait d'un clic.
+*sfx laugh
+*wait 700` },
+  { im: 'bg_peage', cam: [1.3, .9, -.8, 1.05, -.4, .2], t: `N: Cinq cents ans passèrent. L'humanité conquit les étoiles, et y installa aussitôt un péage.
+N: De l'ancien monde, il ne restait qu'une sauvegarde : décembre 2026. On rebâtit tout d'après elle. Cela explique beaucoup de choses.` },
+  { im: 'bg_guichet', cam: [1.12, -.6, 0, 1.22, .3, -.1], qui: 'CHA', t: `N: Même les pirates durent se mettre en règle. Pour exercer, il faut un vaisseau, un équipage, un casier judiciaire et le Cerfa correspondant.
+CHA: Et une photo. Sans sourire.` },
+  { im: 'cs_livreur', mus: 'station', cam: [1.4, -.8, -.1, 1.05, .1, 0], t: `N: Et puis il y a Gontran Lagrange. Livreur de sushis, quatorze abonnements, aucun plan.
+*sfx zip
+G: Hé ! C'est MA commande !
+N: Enfin… livreur, il ne l'est plus.` },
+  { im: 'cs_reve', cam: [1.05, 0, 0, 1.34, .15, -.35], t: `N: Sans travail, sans argent et sans diplôme, il lui restait deux carrières possibles : la politique, ou la piraterie.
+G: Pirate. C'est plus honnête.` },
+  { im: 'cs_clic', mus: 'forteresse', cam: [1.05, 0, 0, 1.75, .45, .55], eclair: 1, t: `N: Un vaisseau, un équipage, un trésor : c'était un bon plan. À un détail près.
+N: De toute sa vie, Gontran n'a jamais lu les conditions d'utilisation.
+G: « Tout accepter ». Voilà. …C'était quoi ?` },
+  { t: `N: Trois jours plus tard…` },
 ];
-const OUVFIN = 46.2;
+/* le thème démarre près de sa fin : une phrase, puis le titre sur le coup d'orchestre */
+const OUV = [[33.6, 'Toute ressemblance avec l\'année 2026', 'est entièrement de sa faute.'], [38.2]], OUVFIN = 46.2;
 /* horloge : la musique si elle joue ; sinon, le temps qui passe depuis la dernière valeur connue */
-function horloge(nom) { let v = 0, n = performance.now(); return () => { const m = boTemps(nom), k = performance.now(); v = m != null ? m : document.hidden ? v : v + (k - n) / 1000; n = k; return v; }; }
+function horloge(nom, v = 0) { let n = performance.now(); return () => { const m = boTemps(nom), k = performance.now(); v = m != null ? m : document.hidden ? v : v + (k - n) / 1000; n = k; return v; }; }
 function cadre(im, k, dx, dy) { const s = Math.max(W / im.width, H / im.height) * k, w = im.width * s, h = im.height * s; cx.drawImage(im, (W - w) / 2 + dx * (w - W) / 2, (H - h) / 2 + dy * (h - H) / 2, w, h); }
 const rebond = t => { t = Math.min(1, Math.max(0, t)) - 1; return 1 + 2.4 * t * t * t + 1.4 * t * t; };
-function passerTxt(t) { if (t < 2) return; cx.font = 'bold 24px ' + FONT; cx.textAlign = 'right'; cx.globalAlpha = .55; txt(G.pad ? 'Start : passer' : 'Échap : passer', W - 40, H - 34, '#fff3d6'); cx.globalAlpha = 1; }
+const TACTILE = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+function passerTxt(t, y = H - 34) { if (t < 2) return; G.passY = y; cx.font = 'bold 24px ' + FONT; cx.textAlign = 'right'; cx.globalAlpha = .55; txt(G.pad ? 'Start : passer' : TACTILE ? 'Toucher ici : passer' : 'Échap : passer', W - 40, y, '#fff3d6'); cx.globalAlpha = 1; }
 function planOuverture(t) {
-  let i = 0; while (i < OUV.length - 1 && t >= OUV[i + 1][0]) i++; const [t0, bg, pers, nom, role] = OUV[i], u = Math.max(0, t - t0), d = (OUV[i + 1] ? OUV[i + 1][0] : OUVFIN) - t0, s = i % 2 ? -1 : 1;
-  cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H);
-  if (bg === 'title') { const im = decor(bg), k = 1 + .5 * Math.pow(1 - Math.min(1, u / .35), 3) + u * .004; if (im.ok) { const a = Math.max(0, .5 - u) * 26; cx.save(); cx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); cadre(im, k, 0, 0); cx.restore(); } }
-  else if (!bg) { cx.textAlign = 'center'; cx.font = 'italic 52px ' + FONT; txt(nom, W / 2, H / 2 - 30, '#fff3d6'); if (u > 1.7) { cx.font = 'bold 60px ' + FONT; txt(role, W / 2, H / 2 + 60, '#ffb347'); } }
-  else {
-    const im = decor(bg); if (im.ok) cadre(im, 1.12, s * (u / d * 1.6 - .8), .2); const g = cx.createLinearGradient(0, 0, W, 0), n = 'rgba(8,4,28,.88)', v = 'rgba(8,4,28,.12)'; g.addColorStop(s > 0 ? 1 : 0, n); g.addColorStop(s > 0 ? .3 : .7, v); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    const p = pers && img(pers); if (p && p.ok) { const h = 930, w = p.width * h / p.height, b = Math.abs(Math.sin(u / .7725 * Math.PI)) * 12, x = (s > 0 ? W * .27 : W * .73) - s * (1 - rebond(u / .45)) * 900; const e = pers.slice(0, -2); if (anim() && pantin(e, 0, e)) { const q = w / p.width; cx.drawImage(P2, 0, 0, p.width + PM * 2, p.height, x - w / 2 - PM * q, H + 60 - h - b, w + PM * 2 * q, h); } else cx.drawImage(p, x - w / 2, H + 60 - h - b, w, h); }
-    const tx = (s > 0 ? W * .7 : W * .3) + s * (1 - rebond((u - .12) / .45)) * 1100; cx.textAlign = 'center'; let f = 104; cx.font = `bold ${f}px ` + FONT; while (cx.measureText(nom).width > 960 && f > 40) cx.font = `bold ${f -= 4}px ` + FONT; txt(nom, tx, H * .5, '#ffb347');
-    if (u > .7) { cx.font = 'italic 46px ' + FONT; cx.globalAlpha = Math.min(1, (u - .7) * 4); txt(role, s > 0 ? W * .7 : W * .3, H * .5 + 76, '#fff3d6'); cx.globalAlpha = 1; }
-  }
-  if (u < .16 && i) { cx.fillStyle = `rgba(255,240,200,${.7 * (1 - u / .16)})`; cx.fillRect(0, 0, W, H); } passerTxt(t);
+  const fin = t >= OUV[1][0], u = Math.max(0, t - OUV[fin ? 1 : 0][0]); cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H);
+  if (fin) { const im = decor('title'), k = 1 + .5 * Math.pow(1 - Math.min(1, u / .35), 3) + u * .004; if (im.ok) { const a = Math.max(0, .5 - u) * 26; cx.save(); cx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); cadre(im, k, 0, 0); cx.restore(); } if (u < .16) { cx.fillStyle = `rgba(255,240,200,${.7 * (1 - u / .16)})`; cx.fillRect(0, 0, W, H); } }
+  else { cx.textAlign = 'center'; cx.font = 'italic 52px ' + FONT; txt(OUV[0][1], W / 2, H / 2 - 30, '#fff3d6'); if (u > 1.9) { cx.font = 'bold 60px ' + FONT; txt(OUV[0][2], W / 2, H / 2 + 60, '#ffb347'); } }
+  passerTxt(u);
 }
 async function ouverture() {
-  if (HEADLESS || G.fast) return; G.skip = false; await fade(1); UI.show(false); await loadAll(OUV.flatMap(o => [o[1], o[2]]).filter(Boolean)); if (G.skip) return finPlan();
-  music('ouverture'); const t = horloge('ouverture'); G.plan = () => planOuverture(t()); await fade(0, 200); while (t() < OUVFIN && !G.skip) await wait(60); await finPlan();
+  if (HEADLESS || G.fast) return; G.skip = false; await fade(1); UI.show(false); await loadAll(['title']); if (G.skip) return finPlan();
+  music('ouverture'); const t = horloge('ouverture', OUV[0][0]); G.plan = () => planOuverture(t()); await fade(0, 200); while (t() < OUVFIN && !G.skip) await wait(60); await finPlan();
 }
-async function finPlan() { G.skip = false; await fade(1, 500); G.plan = null; UI.show(true); }
+/* ---------- récit : plan courant, plan précédent (fondu), personnages posés devant le décor ---------- */
+let REC = null;
+const PRESENCES = {
+  /* le décor s'éteint, et l'esprit apparaît en grand */
+  BUL(u) {
+    const v = lisse(1, 2.8, u); if (!v) return; const a = cx.globalAlpha, g = cx.createRadialGradient(W / 2, 480, 60, W / 2, 480, 1000); g.addColorStop(0, 'rgba(3,14,14,.95)'); g.addColorStop(.4, 'rgba(3,14,14,.86)'); g.addColorStop(1, 'rgba(3,14,14,.5)'); cx.globalAlpha = a * v; cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    halo(cx, W / 2, 470, 620, '60,255,150', a * v * (.3 + .07 * Math.sin(G.time * 2.1))); cx.save(); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = a * v * (.86 + .08 * Math.sin(G.time * 9) * Math.sin(G.time * 2.3)); drawFrame('npc_bulle', u > 5.2 ? talkFrame('BUL', 0, 3) : 0, W / 2 + Math.sin(G.time * .7) * 22, H + 520 + Math.sin(G.time * 1.1) * 16, 1480, false, { id: 'BUL', parle: u > 5.2 ? 1 : 0 }); cx.restore(); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = a;
+  },
+  CHA(u) { const p = G.talk && G.talk.code === 'CHA'; drawFrame('npc_chantal', p ? talkFrame('CHA', G.talk.t0, 3) : 0, W * .75 + (1 - rebond((u - .5) / .5)) * 900, H + 330, 1180, false, { id: 'CHA', parle: p ? 1 : 0 }); },
+};
+function vuePlan(p, t0) {
+  const u = G.time - t0; if (!p.im) { cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H); return; }
+  const im = decor(p.im), q = 1 - Math.exp(-u / 6), [a, b, c, d, e, f] = p.cam; if (im.ok) cadre(im, a + (d - a) * q, -b - (e - b) * q, -c - (f - c) * q); if (p.qui) PRESENCES[p.qui](u);
+  if (p.bulles) for (let i = 0; i < 16; i++) { const v = (G.time * (.05 + i % 5 * .012) + i * .377) % 1, r = 8 + i % 4 * 9, x = (i * 397 % 1900) + Math.sin(G.time * .8 + i) * 34, y = H + 60 - v * (H + 160); cx.strokeStyle = `rgba(230,245,255,${.5 * Math.sin(v * Math.PI)})`; cx.lineWidth = 3; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke(); cx.beginPath(); cx.arc(x - r * .3, y - r * .3, r * .3, 3.4, 4.9); cx.stroke(); }
+}
+function planRecit() {
+  cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H); if (!REC) return; const u = G.time - REC.t0;
+  cx.save(); if (G.shake > .3) { cx.translate((Math.random() - .5) * G.shake * 2, (Math.random() - .5) * G.shake * 2); G.shake *= .95; }
+  if (REC.av && u < .9) { vuePlan(REC.av.p, REC.av.t0); cx.globalAlpha = REC.p.choc ? 1 : u / .9; } vuePlan(REC.p, REC.t0); cx.globalAlpha = 1; cx.restore();
+  if (REC.p.choc && u < .5) { cx.fillStyle = `rgba(255,240,200,${1 - u / .5})`; cx.fillRect(0, 0, W, H); } if (REC.ec) { cx.fillStyle = `rgba(150,255,140,${Math.min(1, (G.time - REC.ec) / .22)})`; cx.fillRect(0, 0, W, H); }
+  drawTalk(); passerTxt(G.time - REC.deb, 62);
+}
+async function recit() {
+  if (HEADLESS || G.fast) { for (const p of RECIT) await D(p.t); return; }
+  G.skip = false; music('titre'); await fade(1); UI.show(false); await loadAll([...RECIT.map(p => p.im).filter(Boolean), ...sheetNames('npc_bulle'), ...sheetNames('npc_chantal')]); const deb = G.time; REC = null; G.shake = 0; G.plan = planRecit;
+  for (const [i, p] of RECIT.entries()) {
+    if (G.skip) break; if (p.mus) music(p.mus); REC = { p, deb, t0: G.time, av: REC && { p: REC.p, t0: REC.t0 } }; if (p.choc) shake(p.choc); if (!i) await fade(0, 900); await wait(800); await D(p.t);
+    if (p.eclair && !G.skip) { REC.ec = G.time; sfx('laugh'); await wait(500); } await wait(p.im ? 450 : 900);
+  }
+  await finPlan(); REC = null;
+}
+async function finPlan() { G.passY = 0; G.skip = false; await fade(1, 500); G.plan = null; UI.show(true); }
 
 const PAROLES = [
   [18.5, 21.3, 'J\'livrais des sushis dans l\'espace,'], [21.5, 23.7, 'Un drone est venu prendre ma place,'], [24.6, 27.3, 'Me v\'là pendu, tout seul dans l\'noir,'], [27.4, 29.8, 'Au bout d\'un câble, un vendredi soir !'],
@@ -53,8 +91,9 @@ const PAROLES = [
 /* un groupe par ligne : intitulé | lignes… */
 const CREDITS = `Scénario, dialogues et code|une IA qui avait absolument raison
 Décors et personnages|une autre IA, qui sait compter jusqu'à cinq doigts
-Musique|Suno, sur une mélodie de la première IA|Aucune des trois n'a demandé de cachet
-Bruitages et babillage|des mathématiques, en direct
+Musique|Suno, sur une mélodie de la première IA
+Voix|cinquante-neuf comédiens qui n'existent pas|VoxCPM2 pour les inventer, OmniVoice pour les faire parler|Aucun n'a demandé de cachet
+Bruitages|des mathématiques, en direct
 Direction artistique, idée, prompt et patience|l'humain derrière l'écran
 Avec|PQ-42, dans le rôle de la dignité|Enzo, stagiaire (non rémunéré)|Solène Éclipse, URSSAF|Simone Bulle, pour le gâteau|Le Ver Solitaire & Ver-Onique (jeunes mariés)
 Chef de chantier de l'escalator|Dédé|Fin des travaux : bientôt|Début des travaux : bientôt aussi

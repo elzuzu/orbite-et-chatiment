@@ -1,0 +1,20 @@
+[
+ {
+  "out": "cs_tresor",
+  "ar": "16:9",
+  "refs": [
+   "cs_resurrection.png",
+   "cs_barbe.png"
+  ],
+  "prompt": "Hand-painted 2D cartoon style for an ADULT animated comedy adventure game: bold dark ink contour lines of varying width, wonky exaggerated perspective, crooked shapes, saturated moody light with deep indigo and teal shadows and warm orange and magenta light pools, visible gouache brush texture, dense funny details. Modern crisp high-end digital painting that evokes early-90s painted point-and-click adventure backdrops. Use the first reference image for the painting style and line quality; use the second reference image for the exact design of the character. Cinematic cartoon illustration, wide 16:9: the same living pirate captain with the foaming white bubble beard, seen from a low angle in a dark treasure cave, hugging with tender love a gigantic glowing computer memory module (a long flat circuit board with black chips and golden contact teeth, as tall as three men, radiating golden light) standing on a pedestal like a holy relic; around him mountains of gold coins, small memory modules and unpaid invoices; a small wooden signpost without writing, a parrot wearing sunglasses. Golden light, deep shadows, epic and funny. Compose for a slow camera move: main subject readable, some free dark space in the lower fifth for subtitles. No text, no letters, no logo, no watermark anywhere."
+ },
+ {
+  "out": "cs_bulle",
+  "ar": "16:9",
+  "refs": [
+   "cs_resurrection.png",
+   "cs_barbe.png"
+  ],
+  "prompt": "Hand-painted 2D cartoon style for an ADULT animated comedy adventure game: bold dark ink contour lines of varying width, wonky exaggerated perspective, crooked shapes, saturated moody light with deep indigo and teal shadows and warm orange and magenta light pools, visible gouache brush texture, dense funny details. Modern crisp high-end digital painting that evokes early-90s painted point-and-click adventure backdrops. Use the first reference image for the painting style and line quality; use the second reference image for the exact design of the character. Cinematic cartoon illustration, wide 16:9: disaster. The golden flying galleon with soap-bubble sails is bursting in the night sky: one planet-sized iridescent soap bubble around the ship POPS in a gigantic splash of foam and light, planks, coins, banknotes, computer memory modules and tiny screaming investors with umbrellas flying in every direction. In the centre foreground the captain's black tricorn hat spins alone in the air, smoking. The captain himself is not visible. Purple and teal night, orange explosion, spectacular and funny. Compose for a slow camera move: main subject readable, some free dark space in the lower fifth for subtitles. No text, no letters, no logo, no watermark anywhere."
+ }
+]

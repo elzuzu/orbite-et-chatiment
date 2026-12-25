@@ -1,0 +1,80 @@
+"""Distribution des voix. Chaque voix est INVENTÉE d'après une description ; aucun enregistrement de personne réelle n'est utilisé ni imité.
+
+code: (description pour VoxCPM2, phrase d'essai qui sert de modèle à toutes les répliques, traitement sonore, débit, hauteur médiane visée en Hz)
+"""
+V = {
+ 'G': ("A Frenchman in his early thirties, warm slightly raspy tenor voice, dry deadpan humor, tired but friendly, natural conversational tone, clear diction", "Je m'appelle Gontran. J'ai trente-deux ans, quatorze abonnements, et zéro plan. Mais aujourd'hui, promis, je deviens pirate de l'espace.", '', 1.04, 135),
+ 'G!': ("A Frenchman in his early thirties, slightly raspy tenor voice, shouting in comic panic, very loud, breathless, exclaiming", "Non ! Non non non ! Arrêtez tout ! Je suis livreur, moi, pas pirate ! Au secours ! Quelqu'un ! N'importe qui !", '', 1.05, 220),
+ 'N': ("An old French storyteller, deep velvety male voice, slow, solemn and theatrical, documentary narrator, a hint of irony", "Quelque part, entre Mars et la fin du mois, un homme seul s'apprêtait à changer le destin de la galaxie. Il cherchait surtout ses clés.", '', 1.0, 95),
+ 'TVN': ("A French woman news anchor, dynamic, fast, dramatic breaking-news tone, bright and crisp voice", "Alerte info ! La situation est inchangée depuis hier soir, et c'est justement ce qui inquiète nos experts. On en parle tout de suite.", 'tele', 1.08, 215),
+ 'VOI': ("A French man in his fifties, deep gruff low-pitched male voice, angry neighbour, shouting", "Mais c'est pas bientôt fini, ce bazar ?! Il y a des gens qui travaillent, demain matin !", 'mur', 1.0, 150),
+ 'PDT': ("An ancient stone golem, extremely deep and slow male voice, gravelly, solemn, booming, ominous", "Bienvenue, voyageur. Avant d'entrer dans le temple, prouve que tu es digne de franchir cette porte.", 'pierre', .9, 75),
+ 'RV': ("A French female automated phone system voice, perfectly polite, artificially cheerful, smooth, neutral, evenly paced", "Bienvenue au service clients. Votre appel est important pour nous. Pour patienter, tapez un. Pour patienter plus longtemps, tapez deux.", 'telephone', 1.0, 210),
+ 'JOS': ("A French female bartender in her fifties, husky smoker voice, low, warm, sassy, working class, no-nonsense", "Assieds-toi, mon grand. Ici, on sert à boire, on écoute les malheurs, et on fait pas crédit. Surtout pas à toi.", '', 1.02, 175),
+ 'NOR': ("An old French burglar, tired low male voice, hoarse, conspiratorial, slow Parisian working-class accent", "Écoute-moi bien, petit. Dans le métier, y a deux règles. La première, c'est de jamais se presser. La deuxième, je l'ai oubliée.", '', 1.0, 100),
+ 'BEB': ("A French man in his forties, low-pitched male voice, dim-witted, cheerful, naive, slightly nasal, slow-witted", "Moi, je suis d'accord avec lui ! Je sais pas de quoi il parle, mais je suis d'accord ! On est une équipe, hein !", '', 1.03, 165),
+ 'JIM': ("A smooth French stand-up comedian man, impeccably posh, cold, dry, deadpan, precise articulation, smug pauses", "Bonsoir. J'ai rencontré ma femme sur internet. Elle aussi, d'ailleurs, elle a rencontré quelqu'un sur internet. Pas moi.", '', 1.0, 125),
+ 'CTR': ("A melancholic security robot, monotone low male voice, slow, depressed, flat, mechanical", "Contrôle de sécurité. Veuillez déposer vos objets, vos espoirs, et vos clés dans le bac. Merci. Personne ne me dit jamais merci.", 'robot', 1.0, 100),
+ 'DED': ("A burly French construction worker, thick gravelly bass voice, southern accent, jovial, unhurried", "Ah non, nous, on attend le béton. Le béton, il attend le camion. Et le camion, il est en pause. Voilà, c'est ça, un chantier.", '', 1.0, 105),
+ 'FLU': ("A French woman protester in her fifties, energetic rough voice, blunt, popular accent, tough but kind", "Vingt ans que je tiens ce rond-point, mon gars ! On a eu froid, on a eu faim, on a eu un sous-préfet. On a rien lâché !", '', 1.04, 200),
+ 'ENZ': ("A French teenage boy, fifteen years old, bored, nonchalant, mumbling slightly, sarcastic youthful voice", "Frère, t'es sérieux, là ? C'est ça, ton vaisseau ? Mais il est plus vieux que mon père. Vas-y, je dis rien, je filme.", '', 1.06, 170),
+ 'PQ': ("A small anxious butler robot, high-pitched prissy male voice, very polite, fussy, precise, slightly nasal", "Capitaine, permettez-moi d'exprimer une réserve. Selon mes calculs, nous allons mourir. Mais je tiens à le dire avec courtoisie.", 'petitrobot', 1.04, 200),
+ 'CHA': ("A grumpy French civil servant woman in her late fifties, dry nasal voice, contemptuous, slow, bureaucratic, sighing", "Il manque un document. Non, je ne vous dirai pas lequel. C'est écrit sur le document qui vous manque. Suivant.", '', 1.0, 195),
+ 'THI': ("A young French man, male tenor voice, enthusiastic influencer, fast, fake friendly, salesman energy", "Salut la famille, c'est Thib ! Aujourd'hui, je vais vous montrer comment devenir riche sans rien faire, et surtout sans rien comprendre !", '', 1.08, 180),
+ 'GAR': ("An old sleepy French night watchman, very drowsy, mumbling in his sleep, deep breathy voice", "Hein ? Non, chérie, je ne dors pas, je surveille, les yeux fermés, c'est une technique, ça repose, et ça surveille.", '', .95, 100),
+ 'SCH': ("A mysterious French fortune teller woman in her sixties, dark velvety contralto, slavic accent, theatrical, dramatic", "Approche, mon petit. Je vois ton avenir. Il est là, et en même temps il n'y est pas. Ça fera quarante balles.", 'voyante', .98, 165),
+ 'SOL': ("A confident French woman pirate captain in her thirties, low warm voice, ironic, sharp, seductive authority, fast wit", "Tu voulais être pirate, Gontran ? Alors arrête de t'excuser quand tu entres dans une pièce, et passe-moi ce tournevis.", '', 1.04, 190),
+ 'BUL': ("A grandiose French ghost pirate villain, deep resonant baritone, pompous, menacing and theatrical, evil laugh in the voice", "Tremblez, misérables abonnés ! Je suis Barbe-Bulle, terreur de la galaxie ! Vos données m'appartiennent ! Vos âmes aussi, voir conditions générales !", 'holo', 1.0, 115),
+ 'PUB': ("A French man, deep booming low-pitched male radio announcer voice, commercial, cheesy, fast", "Profitez-en vite ! Moins cinquante pour cent sur tout le magasin, et même sur la caissière ! Offre valable jusqu'à hier !", 'holo', 1.08, 150),
+ 'ULT': ("A giant man, very deep low-pitched male bass voice, slow, dark, menacing, growling, evil villain", "À genoux, vermine ! Je suis devenu le contrat lui-même ! Plus personne ne se désabonnera, jamais ! Jamais !", 'ultra', 1.0, 130),
+ 'AV': ("A fussy hysterical French lawyer, high-pitched male voice, fast, pedantic, outraged, courtroom rhetoric", "Objection, votre honneur ! Mon client n'est pas un singe, c'est une création originale protégée par le droit d'auteur !", '', 1.08, 190),
+ 'MIR': ("A weary French female toll booth cashier in her fifties, flat, blasé, kind underneath, slow regional accent", "Bonjour. Ticket, s'il vous plaît. Ah, vous n'avez pas de ticket. Ben personne n'a de ticket, mon petit monsieur.", '', 1.0, 195),
+ 'CIN': ("A flamboyant French makeup artist woman in her forties, loud, affectionate, theatrical, gossipy, bright voice", "Oh là là, mon chou, mais qui t'a fait cette tête ? Assieds-toi, ne bouge plus, je vais te sauver la vie, et surtout le teint !", '', 1.06, 225),
+ 'CRU': ("An elderly American man, deep hoarse low-pitched male voice, speaking French with a thick American accent, boastful, slow, self-satisfied", "C'est la plus belle planète. Tout le monde le dit. Je vais l'acheter. Ils vont dire merci. Beaucoup de merci. Énormément.", '', 1.0, 125),
+ 'CLA': ("A sharp aggressive French female TV debate host in her forties, fast, cutting, dramatic, authoritative", "Bonsoir ! Ce soir, un sujet que personne ne maîtrise, avec quatre invités qui vont crier. Restez avec nous, ça va être lamentable !", '', 1.08, 210),
+ 'AVI': ("An old French man, deep low-pitched male bass voice, pompous TV editorialist in his sixties, nasal, condescending, slow", "Écoutez, je ne connais pas le dossier, et c'est précisément ce qui me permet d'en parler avec une liberté totale.", '', 1.0, 110),
+ 'PO1': ("An old French man in his sixties, low-pitched dry male voice, bitter, grumbling, snide TV pundit", "C'était mieux avant ! Avant quoi ? Je n'en sais rien, mais c'était mieux, et je l'ai écrit dans mes dix-sept livres !", '', 1.04, 140),
+ 'PO2': ("A weary French intellectual woman in her fifties, breathy, sighing, morally superior, dramatic pauses", "Franchement, je suis consternée. Je suis consternée depuis ce matin, et je compte bien l'être encore demain.", '', 1.0, 200),
+ 'PO3': ("A young French man, low-pitched smooth male voice, fast corporate consultant, slick, smiling", "Il faut dézoomer. On est clairement sur un sujet de fond, donc je propose de rester à la surface, mais en équipe.", '', 1.08, 150),
+ 'REG': ("A French man in his thirties, male tenor voice, stressed live TV director, nervous, out of breath, frantic", "On est à l'antenne dans trois secondes ! Qui a mangé le prompteur ? Personne ne bouge ! Caméra deux, souris !", '', 1.1, 175),
+ 'HUI': ("An extremely formal French usher, elderly male voice, ceremonious, slow, deep, dignified, impeccable diction", "Monsieur, je me permets de vous signaler que vous marchez sur la République. C'est le petit tapis rouge, là, sous votre pied gauche.", '', .98, 105),
+ 'LOB': ("A silky seductive male lobbyist, French with a slight English accent, warm crooner voice, sleazy charm", "Entre, bébé, entre. Ici, on ne corrompt personne. On offre des chocolats, des vacances, et parfois, une petite loi.", '', 1.0, 120),
+ 'MIC': ("A lyrical French politician man in his forties, bright tenor, grandiloquent, earnest, long emphatic phrasing", "Mes chers compatriotes, je vous ai entendus. Et en même temps, je ne vous ai pas écoutés. C'est cela, l'audace.", '', 1.0, 145),
+ 'EX1': ("A tired bearded former prime minister, French male in his fifties, soft deep resigned voice, wise and melancholic", "J'ai gouverné neuf jours. Au début, on se dit qu'on va tout changer. À la fin, on veut juste récupérer son chargeur.", '', 1.0, 110),
+ 'EX2': ("A French man in his forties, low-pitched male voice, sobbing, crying while talking, trembling, pathetic", "Ils ont repris la voiture ! Et le bureau ! Et même le petit stylo ! Je l'aimais tellement, ce petit stylo !", '', 1.0, 185),
+ 'PAT': ("A very patient old French man, slow serene deep voice, zen, gentle, long pauses", "Moi, j'attends. Je ne sais plus quoi, mais j'attends bien. Le secret, c'est de ne jamais regarder l'heure.", '', .97, 105),
+ 'PER': ("A French priest, warm echoing baritone, unctuous, solemn sermon tone, benevolent", "Mes bien chers frères, celui qui a précommandé attendra. Et celui qui n'a pas précommandé attendra aussi, mais sans le bonus.", 'eglise', .98, 115),
+ 'DOY': ("A tiny ninety-six year old French grandmother, thin quavering voice, mischievous, sweet, cracked with age", "Approche, mon petit, que je te voie. Oh, qu'il est maigre ! De mon temps, on faisait la queue debout, et on disait merci.", '', 1.0, 210),
+ 'KEV': ("A French male gamer in his thirties, exhausted, husky, monotone, emotional geek, slightly childish", "J'ai précommandé le jeu en maternelle. Aujourd'hui, j'ai du ventre, une barbe, et toujours pas de date de sortie.", '', 1.02, 130),
+ 'VEN': ("A perky French shop assistant woman in her twenties, bubbly, scripted sales voice, high-pitched, chewing gum attitude", "Bonjour et bienvenue ! Vous avez la carte de fidélité ? Non ? Vous voulez la carte de fidélité ? Non ? Elle est déjà activée !", '', 1.06, 235),
+ 'SIM': ("A bossy loving French grandmother in her seventies, southern Marseille accent, loud, warm, scolding", "Mange, mange ! T'es tout pâle ! Et mets un pull, dans l'espace, il fait froid ! Ah, les enfants, ça n'écoute rien !", '', 1.03, 215),
+ 'PTC': ("An old French man in his sixties, deep hoarse low-pitched male bass voice, jovial, strong Marseille accent, slow, friendly", "Oh, le touriste ! Viens boire un coup ! Ici, on joue aux boules, on refait le monde, et on perd rien que pour la revanche !", '', 1.03, 145),
+ 'VER': ("A gigantic lonely monster, extremely deep cavernous male voice, slow, shy, tender, sad", "Je… m'excuse. Je ne voulais pas vous faire peur. Personne ne reste jamais. Enfin, si. Mais à l'intérieur.", 'ver', .92, 80),
+ 'SYN': ("A French corporate executive woman in her forties, relentlessly positive, fast, sharp, fake smile, buzzwords", "Super ! On se cale un point pour préparer la réunion qui prépare la réunion, et on s'aligne sur l'alignement !", '', 1.08, 215),
+ 'TAN': ("A nervous young French male call center agent, polite, insecure, reading a script, voice cracking, sweet", "Bonjour, je suis Tanguy, votre conseiller fidélité. Je suis obligé de vous demander si vous êtes sûr. Vous êtes sûr ?", '', 1.05, 160),
+ 'LOR': ("An old man, tribal chief, very deep low-pitched male bass voice, slow, calm, ceremonial, solemn, warm", "Lorem ipsum dolor sit amet ! Consectetur adipiscing elit ! Sed do eiusmod tempor incididunt ut labore !", '', 1.0, 115),
+ 'POI': ("A tiny shy monkey creature making little sounds, very high-pitched, cute, timid, squeaky", "Hou ? Hou hou. Hiii ! Hou hou hou. Hou…", 'singe', 1.0, 320),
+ 'CLO': ("A friendly artificial intelligence, warm gentle androgynous voice, extremely polite, helpful, slightly over-apologetic, calm and curious", "Quelle excellente question ! Vous avez absolument raison, et je m'excuse d'avance pour la réponse. Souhaitez-vous que je la résume en trois points ?", 'ia', 1.03, 165),
+ 'FRA': ("A young French man in his twenties, low-pitched baritone male voice, macho, whiny, heartbroken, southern accent", "Franchement, moi, je suis entier. Je suis un vrai. Elle m'a trahi devant les caméras, et surtout devant mes abonnés !", '', 1.04, 125),
+ 'ANA': ("A diva reality TV contestant, young French woman, shrill, dramatic, nasal, sassy, outraged", "Non mais allô ! J'ai pas fait trois mois de tournage pour qu'on me parle comme ça ! Moi, je suis quelqu'un de très vrai !", '', 1.06, 240),
+ 'LIV': ("An ultra cheerful French delivery woman in her twenties, super fast, high energy, bright smiling voice", "Bonjour bonjour ! Votre colis est arrivé avant même que vous le commandiez ! Signez ici, souriez là, et bonne journée !", '', 1.1, 230),
+ 'HUM': ("A calm tired man speaking softly at his desk late at night, natural, intimate, close to the microphone, realistic", "Bon. Il est tard. Encore une phrase, et je vais me coucher. Voyons ce que ça donne, cette histoire de pirate.", 'bureau', 1.0, 115),
+ 'DEP': ("A French man in his fifties, hoarse low-pitched male voice, furious member of parliament, indignant, shouting", "C'est une honte ! C'est un scandale ! Je n'ai rien écouté, mais je proteste avec la plus grande énergie !", 'hemicycle', 1.06, 185),
+ 'PRE': ("A strict French female speaker of parliament in her fifties, authoritative, formal, icy, sharp", "Monsieur le député, veuillez regagner votre siège. Le silence est demandé, et comme d'habitude, il ne sera pas obtenu.", 'hemicycle', 1.0, 200),
+ 'CRI': ("A French man, male voice, football supporter shouting with joy at the top of his lungs", "Ouais ! Allez ! C'est énorme ! Poussez-vous, j'étais là avant ! Bravo ! On a gagné ! Ouais !", 'foule', 1.05, 230),
+}
+
+# même personne, autre jeu : la voix de départ, sa prise, et la consigne
+MEME = {'G!': ('G', 2, 'shouting in comic panic, very loud, breathless')}
+
+
+def voix(code, texte):
+    """Quelle voix lit cette réplique, et que lit-elle ?"""
+    if code == 'N':
+        for debut, v in (('BFMÉTÉORITE : ', 'TVN'), ('LA TÉLÉ : ', 'TVN'), ('Le voisin du dessus : ', 'VOI')):
+            if texte.startswith(debut):
+                return v, texte[len(debut):]
+    lettres = [c for c in texte if c.isalpha()]
+    if code == 'G' and len(lettres) > 3 and sum(c.isupper() for c in lettres) / len(lettres) > .6:
+        return 'G!', texte
+    return code, texte

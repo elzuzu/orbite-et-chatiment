@@ -1,17 +1,12 @@
-// Bande originale dans un vrai navigateur (Edge). node tests/musique.js dossier ouverture|fin|boucles|niveaux
+// Bande originale dans un vrai navigateur (Edge). node tests/musique.js dossier titre|fin|boucles|niveaux (le récit et le titre : tests/recit.js)
 const { open } = require('./shot'), fs = require('fs'), path = require('path'), dir = process.argv[2] || 'captures', part = process.argv[3] || 'boucles'; fs.mkdirSync(dir, { recursive: true });
-const port = +(process.argv[4] || 0) + { ouverture: 9811, fin: 9812, boucles: 9813, niveaux: 9814 }[part]; let ko = 0; const chk = (n, ok, d = '') => { if (!ok) ko++; console.log(ok ? 'ok  ' : 'KO  ', n, d); };
+const port = +(process.argv[4] || 0) + { titre: 9811, fin: 9812, boucles: 9813, niveaux: 9814 }[part]; let ko = 0; const chk = (n, ok, d = '') => { if (!ok) ko++; console.log(ok ? 'ok  ' : 'KO  ', n, d); };
 (async () => {
   const b = await open(port, [1280, 720]), ev = b.ev, clic = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await b.cmd('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
   const shot = async n => { const r = await b.cmd('Page.captureScreenshot', { format: 'jpeg', quality: 80, clip: { x: 0, y: 0, width: 1280, height: 720, scale: .5 } }); fs.writeFileSync(path.join(dir, n + '.jpg'), Buffer.from((r.result || r).data, 'base64')); };
   await b.cmd('Emulation.setFocusEmulationEnabled', { enabled: true }); await b.cmd('Page.bringToFront'); const devant = setInterval(() => b.cmd('Page.bringToFront').catch(() => 0), 3000); let caches = await ev(`window.nc=0;document.addEventListener('visibilitychange',()=>{nc+=document.hidden});0`);
-  await b.sleep(900); const bloque = await ev('boBloque'); if (part === 'ouverture') { chk('titre muet avant le premier clic, ou déjà en lecture', bloque || await ev('boTemps("titre")>0'), 'bloqué=' + bloque); await shot('o_titre'); }
+  await b.sleep(900); const bloque = await ev('boBloque'); if (part === 'titre') { chk('titre muet avant le premier clic, ou déjà en lecture', bloque || await ev('boTemps("titre")>0'), 'bloqué=' + bloque); await shot('o_titre'); }
   await clic(900, 300); await b.sleep(1200); chk('thème en lecture après un clic', await ev('boTemps("titre")>.3'), await ev('boTemps("titre")')); chk('invitation masquée', !(await ev(`document.body.classList.contains('muet')`)));
-  if (part === 'ouverture') {
-    await ev(`UI.title(false);G.s=newState();G.started=true;G.busy=true;UI.busy(true);window.fini=0;window.pp=ouverture().then(()=>{fini=performance.now()});1`); let n = 0; const t0 = Date.now();
-    for (const t of [1.6, 5, 11, 14, 17, 23, 26, 29, 32.4, 36.2, 38.45, 42]) { while (await ev('(boTemps("ouverture")||0)') < t && Date.now() - t0 < 46000) await b.sleep(40); await shot('o_' + String(n++).padStart(2, '0')); }
-    chk('musique d\'ouverture calée', Math.abs(await ev('boTemps("ouverture")') - 42) < 1.5, await ev('boTemps("ouverture")')); while (!(await ev('fini')) && Date.now() - t0 < 60000) await b.sleep(100); chk('ouverture terminée seule', await ev('fini>0&&!G.plan'), ((Date.now() - t0) / 1000).toFixed(1) + ' s');
-    await ev(`G.busy=true;window.fini=0;ouverture().then(()=>{fini=1});1`); await b.sleep(1500); await ev('skipScene()'); await b.sleep(1200); chk('Échap passe l\'ouverture', await ev('fini===1&&!G.plan&&!G.skip')); }
   if (part === 'fin') {
     await ev(`UI.title(false);G.s=newState();G.started=true;G.busy=true;UI.busy(true);window.fini=0;generique().then(()=>{fini=1});1`); await b.sleep(2500); await shot('f_00'); let n = 1;
     for (const t of [20.5, 32, 60.5, 75, 103, 110, 122, 133]) { await ev(`boCur.e.currentTime=${t}-1;1`); /* l'horloge suit la musique à 6 s près : on avance aussi le temps écoulé */ await ev(`performance._d=(performance._d||0)+0;1`); await b.sleep(1100); await ev(`window.__t=${t};1`); await shot('f_' + String(n++).padStart(2, '0')); }

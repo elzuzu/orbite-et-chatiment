@@ -1,6 +1,7 @@
 'use strict';
 async function startGame(mode, long) {
   G.ended = false; G.s = newState(); G.s.inv = ['tel']; G.s.mode = mode || 'c'; G.s.long = long ? 1 : 0; G.started = true; G.held = null; UI.inv(); G.busy = true; UI.busy(true);
+  try { await recit(); } catch (e) { console.error(e); G.plan = null; UI.show(true); }
   try { await go('vide'); } catch (e) { console.error(e); } G.busy = false; G.skip = false; UI.busy(false); UI.sentence(); autosave();
 }
 if (!HEADLESS) addEventListener('DOMContentLoaded', () => {

@@ -50,8 +50,10 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
 - **Quatre scènes après le générique**, selon la phrase choisie à la fin.
 - **De l'aide sans honte** : une liste de choses à faire, un album qui résume l'histoire, et Tonton Gérard, qui donne trois indices par énigme, du subtil au honteux.
 - **37 cartes de quiz** à trouver dans les décors.
-- **Une vraie bande originale**, un générique d'ouverture calé sur la musique, et une chanson de fin en karaoké.
-- **Bruitages et babillage des personnages** fabriqués en direct par le code.
+- **Une introduction racontée** : Barbe-Bulle, son trésor, son naufrage, et le livreur de sushis qui va tout réveiller.
+- **Une vraie bande originale**, et une chanson de fin en karaoké.
+- **Tout le monde parle** : 2 919 répliques enregistrées, une voix inventée pour chaque personnage.
+- **Bruitages** fabriqués en direct par le code.
 
 <table>
   <tr>
@@ -69,11 +71,17 @@ Les personnages clignent des yeux, se balancent, tournent la tête, et Gontran s
 
 Les images restent fixes : tout est déformé et éclairé en direct par le code. Cela se désactive dans les options, et le jeu s'en passe de lui-même si la machine peine.
 
+## Les voix
+
+Cinquante-neuf voix de synthèse, en français, pour environ trois heures d'enregistrement. Aucune n'imite une personne réelle : chacune part d'une simple description (« barmaid de cinquante ans, voix rauque de fumeuse, chaleureuse »…). Le serveur vocal passe par le téléphone, Barbe-Bulle par son hologramme, et la Porte est en pierre.
+
+Chaque réplique a été réécoutée par un logiciel de transcription, et refaite quand il ne la comprenait pas. Le volume et la vitesse se règlent dans les options, où l'on peut aussi préférer le babillage d'origine.
+
 ## La bande originale
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/ouverture.webp" alt="Générique d'ouverture : Josiane, trois yeux, zéro patience"><br>Le générique d'ouverture présente la distribution, un plan toutes les deux mesures.</td>
+    <td width="50%"><img src="docs/img/ouverture.webp" alt="Introduction : Barbe-Bulle à la proue de son navire, avec le sous-titre « En l'an 2026, le plus grand pirate du monde s'appelait Barbe-Bulle. »"><br>L'introduction raconte la légende de Barbe-Bulle, voix comprise.</td>
     <td width="50%"><img src="docs/img/karaoke.webp" alt="Générique de fin avec les paroles en karaoké : Oh hé ! Orbite et Châtiment !"><br>Le générique de fin se chante. Le micro n'est pas fourni.</td>
   </tr>
 </table>
@@ -142,9 +150,10 @@ Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la sc
 | [`game/js/engine.js`](game/js/engine.js) | Le moteur : salles, déplacements, dialogues, actions. |
 | `game/js/acte*.js` | L'histoire, acte par acte. |
 | [`game/js/audio.js`](game/js/audio.js) | Lecteur de musique avec boucles calées sur la mesure, bruitages, voix. |
+| `game/assets/voix/` | Une réplique par fichier. |
 | [`game/js/vie.js`](game/js/vie.js) | Les animations : paupières, postures, balancements, feux, lueurs. |
 | [`game/js/decors.js`](game/js/decors.js) | Ce qui bouge dans chaque image, zone par zone. |
-| [`game/js/generiques.js`](game/js/generiques.js) | Générique d'ouverture et karaoké de fin. |
+| [`game/js/generiques.js`](game/js/generiques.js) | Récit d'ouverture, titre et karaoké de fin. |
 | [`game/js/interface.js`](game/js/interface.js) | Pensées au curseur, sac, panneaux, clavier, manette. |
 | [`tests/`](tests) | Les joueurs automatiques. |
 | [`art/`](art) | Les consignes données au générateur d'images et les outils de découpe. |
@@ -157,9 +166,21 @@ node tests/fuzz.js              # toutes les actions et tous les objets, partout
 node tests/monkey.js 7          # un joueur qui clique au hasard jusqu'à la fin
 node tests/ui.js captures b     # l'interface dans un vrai navigateur (Edge)
 node tests/musique.js captures boucles   # les raccords de boucle, au centième près
+node tests/recit.js captures             # l'introduction : images, voix, musique, touche Échap
+node tests/voix.js              # les voix : lecture, enchaînement, secours
 ```
 
 Le site est la branche `gh-pages`, copie de `game/`. Pour la mettre à jour : `git subtree push --prefix game origin gh-pages`.
+
+Si un dialogue change, sa voix ne correspond plus et le personnage babille. Pour la refaire, avec une carte graphique (ou sur Colab), `DOSSIER` étant un dossier de travail :
+
+```sh
+node art/tools/voix_repliques.js DOSSIER/repliques.json          # liste les répliques en jouant au jeu
+python art/tools/voix_creer.py DOSSIER 3                         # invente les voix (VoxCPM2)
+python art/tools/voix_controle.py DOSSIER                        # écarte celles qui sonnent trop aigu ou trop grave
+python art/tools/voix_dire.py DOSSIER DOSSIER/repliques.json     # les fait parler (OmniVoice), réécoute, recommence
+python art/tools/voix_monter.py DOSSIER DOSSIER/repliques.json   # effets, niveau, fichiers du jeu
+```
 
 Les images brutes (175 Mo) ne sont pas dans le dépôt : `art/tools/build.py` en a besoin pour refabriquer `game/assets`, mais pas le jeu.
 
@@ -168,6 +189,7 @@ Les images brutes (175 Mo) ne sont pas dans le dépôt : `art/tools/build.py` en
 - **Scénario, dialogues et code** : écrits pour ce projet avec Claude Code.
 - **Décors, personnages et objets** : images générées par IA, puis détourées et retouchées par script. Quelques personnages et icônes sont dessinés en vectoriel.
 - **Musique** : générée avec Suno. Le thème part d'une mélodie composée pour le jeu ; la chanson de fin a des paroles écrites pour lui.
+- **Voix** : inventées avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0), jouées par [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), dont le modèle est réservé à un usage non commercial (CC BY-NC), comme ce projet.
 - **Inspirations** : les aventures LucasArts, *Return to Monkey Island* pour les commandes, et l'humour des Nuls, des Inconnus et de *Saturday Night Live*. Ce projet n'est affilié à aucun d'eux et n'en reprend ni texte, ni image, ni musique.
 
 C'est une parodie pour adultes. Les personnalités publiques y sont caricaturées sous des noms inventés, et les déclarations qu'on leur prête sont fictives.
