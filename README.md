@@ -108,7 +108,7 @@ Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la sc
 | [`tests/`](tests) | Les joueurs automatiques. |
 | [`art/`](art) | Les consignes données au générateur d'images et les outils de découpe. |
 
-Les tests jouent vraiment au jeu. Les deux premiers tournent avant chaque mise en ligne :
+Les tests jouent vraiment au jeu :
 
 ```sh
 node tests/solution.js 1 c      # une partie complète, du câble à l'épilogue
@@ -116,6 +116,8 @@ node tests/fuzz.js              # toutes les actions et tous les objets, partout
 node tests/monkey.js 7          # un joueur qui clique au hasard jusqu'à la fin
 node tests/ui.js captures b     # l'interface dans un vrai navigateur (Edge)
 ```
+
+Le site est la branche `gh-pages`, copie de `game/`. Pour la mettre à jour : `git subtree push --prefix game origin gh-pages`.
 
 Les images brutes (175 Mo) ne sont pas dans le dépôt : `art/tools/build.py` en a besoin pour refabriquer `game/assets`, mais pas le jeu.
 
