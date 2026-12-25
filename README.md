@@ -1,0 +1,128 @@
+<p align="center">
+  <a href="https://elzuzu.github.io/orbite-et-chatiment/"><img src="docs/img/titre.webp" alt="Orbite & Châtiment : un livreur suspendu à un câble de recharge dans l'espace, sous le regard d'un fantôme de pirate vert" width="100%"></a>
+</p>
+
+<h1 align="center">Orbite &amp; Châtiment</h1>
+
+<p align="center">
+  <b>Un point &amp; click satirique, dans l'espace, en français.</b><br>
+  Gratuit, sans installation, jouable dans le navigateur.
+</p>
+
+<p align="center">
+  <a href="https://elzuzu.github.io/orbite-et-chatiment/"><img src="docs/img/jouer.svg" alt="Jouer maintenant" width="300"></a>
+</p>
+
+Gontran Lagrange (comme le point) était livreur, jusqu'à ce qu'un drone prenne sa place. Le voilà accroché à un satellite par un câble de recharge d'un mètre, avec 2 % de batterie et le service client en ligne.
+
+Pour s'en sortir, il a un plan : devenir pirate de l'espace. Il lui faut un vaisseau, un équipage et un casier judiciaire. Et le Cerfa correspondant.
+
+*English: a satirical point & click adventure set in space, inspired by the genre's classics. Free, runs in the browser, French only.*
+
+## À quoi ça ressemble
+
+![Démonstration : survol des personnages, ouverture du sac, puis l'éponge glissée sur Josiane, qui refuse](docs/img/demo.webp)
+
+Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu'il a envie d'en faire : une idée par bouton de souris. Les objets se glissent du sac vers la scène, ou l'un sur l'autre.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/img/debat.webp" alt="Un débat télévisé avec six répliques au choix"><br><b>Des débats au lieu des duels.</b> Trois points pour gagner. Pas de faits, pas de sources : de la mauvaise foi.</td>
+    <td width="50%"><img src="docs/img/file.webp" alt="Un homme barbu campe devant un magasin sous la neige"><br><b>Une file d'attente de 312 ans.</b> Kévin est premier. Il attend une sortie de jeu.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/loge.webp" alt="Une loge de télévision où un invité au teint orange se fait maquiller"><br><b>Une chaîne d'info en continu.</b> Les invités sont prêts. L'information, moins.</td>
+    <td><img src="docs/img/camping.webp" alt="Un camping dans un désert orange sous deux soleils"><br><b>Un camping dans les sables mouvants.</b> Simone fait un quatre-quarts. On ne refuse pas une part à Simone.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/img/schro.webp" alt="Une voyante derrière sa boule de cristal"><br><b>Madame Schrödinger.</b> Voyante. Son chat est là, et pas là.</td>
+    <td><img src="docs/img/elysee.webp" alt="Le bureau doré d'un président en lunettes de soleil"><br><b>Un président en même temps.</b> Il cherche un Premier ministre. Encore.</td>
+  </tr>
+</table>
+
+## Ce qu'il y a dedans
+
+![Douze personnages du jeu côte à côte](docs/img/personnages.webp)
+
+- **Cinq actes et un épilogue** : 43 lieux, 42 énigmes, 65 objets à ramasser, emprunter ou subir.
+- **Deux difficultés.** « Tranquille » raccourcit huit énigmes et illumine l'objet en main quand il peut servir. « Corsée » garde tout.
+- **Une version longue** avec les répliques que le producteur voulait couper.
+- **Quatre scènes après le générique**, selon la phrase choisie à la fin.
+- **De l'aide sans honte** : une liste de choses à faire, un album qui résume l'histoire, et Tonton Gérard, qui donne trois indices par énigme, du subtil au honteux.
+- **37 cartes de quiz** à trouver dans les décors.
+- **Musique, bruitages et voix** fabriqués en direct par le code, sans un seul fichier audio.
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/img/sac.webp" alt="Le sac isotherme ouvert, avec quatorze objets"></td>
+    <td width="33%"><img src="docs/img/liste.webp" alt="Une liste de choses à faire sur du papier ligné"></td>
+    <td width="33%"><img src="docs/img/quiz.webp" alt="Une carte de quiz avec quatre réponses"></td>
+  </tr>
+</table>
+
+## Jouer
+
+**En ligne** : <https://elzuzu.github.io/orbite-et-chatiment/>
+
+**Hors ligne** : téléchargez le dépôt, puis ouvrez `game/index.html` (ou double-cliquez sur `JOUER.bat` sous Windows). Aucune connexion n'est nécessaire.
+
+Le jeu est pensé pour un ordinateur, à la souris ou à la manette. Il est testé dans Edge ; Chrome utilise le même moteur. Firefox, Safari et les téléphones n'ont pas été testés, et la manette ne l'a été qu'en simulation.
+
+La partie se sauvegarde toute seule, dans le navigateur utilisé. Il y a aussi cinq emplacements manuels.
+
+| Action | Souris et clavier | Manette |
+| --- | --- | --- |
+| Première idée de Gontran | clic gauche | A |
+| Seconde idée (souvent : regarder) | clic droit | X |
+| Marcher | clic, clic maintenu ou flèches | stick gauche |
+| Courir, ou passer une sortie aussitôt | double-clic | stick à fond + B pour courir |
+| Viser autre chose | survol | LB / RB, croix ou stick droit |
+| Ouvrir le sac | icône jaune, I ou molette | Y |
+| Se servir d'un objet | le faire glisser | A pour le prendre, puis A sur la cible |
+| Montrer tout ce qui s'utilise | Tab | LT |
+| Liste de choses à faire | L | Select |
+| Indices | H, ou le téléphone dans le sac | le téléphone dans le sac |
+| Cartes de quiz gagnées | C | dans le sac |
+| Réplique suivante / passer la scène | clic ou Espace / Échap | A / Start |
+| Menu, sauvegardes, options | Échap | Start |
+| Plein écran | F | |
+
+Si glisser-déposer n'est pas pratique, une option permet de prendre l'objet d'un clic et de l'utiliser d'un autre.
+
+<details>
+<summary><b>Bloqué ?</b> La solution est ici, et elle dévoile tout.</summary>
+
+Essayez d'abord la touche **H** : Tonton Gérard est plus délicat. Sinon : [docs/SOLUTION.md](docs/SOLUTION.md).
+</details>
+
+## Sous le capot
+
+Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la scène, du HTML pour l'interface.
+
+| Dossier | Contenu |
+| --- | --- |
+| [`game/`](game) | Le jeu complet et autonome. C'est ce dossier qui est mis en ligne. |
+| [`game/js/engine.js`](game/js/engine.js) | Le moteur : salles, déplacements, dialogues, actions. |
+| `game/js/acte*.js` | L'histoire, acte par acte. |
+| [`game/js/interface.js`](game/js/interface.js) | Pensées au curseur, sac, panneaux, clavier, manette. |
+| [`tests/`](tests) | Les joueurs automatiques. |
+| [`art/`](art) | Les consignes données au générateur d'images et les outils de découpe. |
+
+Les tests jouent vraiment au jeu. Les deux premiers tournent avant chaque mise en ligne :
+
+```sh
+node tests/solution.js 1 c      # une partie complète, du câble à l'épilogue
+node tests/fuzz.js              # toutes les actions et tous les objets, partout
+node tests/monkey.js 7          # un joueur qui clique au hasard jusqu'à la fin
+node tests/ui.js captures b     # l'interface dans un vrai navigateur (Edge)
+```
+
+Les images brutes (175 Mo) ne sont pas dans le dépôt : `art/tools/build.py` en a besoin pour refabriquer `game/assets`, mais pas le jeu.
+
+## D'où ça vient
+
+- **Scénario, dialogues et code** : écrits pour ce projet avec Claude Code.
+- **Décors, personnages et objets** : images générées par IA, puis détourées et retouchées par script. Quelques personnages et icônes sont dessinés en vectoriel.
+- **Inspirations** : les aventures LucasArts, *Return to Monkey Island* pour les commandes, et l'humour des Nuls, des Inconnus et de *Saturday Night Live*. Ce projet n'est affilié à aucun d'eux et n'en reprend ni texte, ni image, ni musique.
+
+C'est une parodie pour adultes. Les personnalités publiques y sont caricaturées sous des noms inventés, et les déclarations qu'on leur prête sont fictives.

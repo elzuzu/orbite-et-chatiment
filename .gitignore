@@ -1,0 +1,6 @@
+art/raw/
+*.log
+art/tools/stop.ps1
+.claude/
+__pycache__/
+node_modules/

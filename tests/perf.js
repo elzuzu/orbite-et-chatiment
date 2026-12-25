@@ -1,0 +1,4 @@
+// Coût de rendu d'une image par pièce (ms), rendu logiciel sans GPU = cas le plus défavorable
+const { open } = require('./shot'); (async () => { const b = await open(9444); await b.ev(`G.s=newState();G.s.inv=['tel'];G.s.f={schroIci:1};G.started=true;UI.title(false);UI.inv();1`);
+  const r = await b.ev(`(async()=>{const o={};for(const r in ROOMS){G.fast=true;for(const k in ROOMS)G.s.seen['room:'+k]=1;const e=ROOMS[r].enter;ROOMS[r].enter=null;await go(r);ROOMS[r].enter=e;G.busy=false;const t=performance.now();for(let i=0;i<12;i++){lastT=0;const q=requestAnimationFrame;window.requestAnimationFrame=()=>0;frame(performance.now());window.requestAnimationFrame=q;cx.getImageData(0,0,1,1);}o[r]=+((performance.now()-t)/12).toFixed(1);}return o})()`);
+  console.log(Object.entries(r).sort((a, b) => b[1] - a[1]).map(e => e.join(' ')).join(', ')); console.log(b.logs.slice(0, 3)); await b.close(); setTimeout(() => process.exit(), 800); })();
