@@ -7,6 +7,6 @@ if (!HEADLESS) addEventListener('DOMContentLoaded', () => {
   const o = LS.get('opts'); if (o) Object.assign(G.opts, o);
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, audioStart, { capture: true });
   UI.init(); UI.show(false); UI.title(true); music('titre');
-  loadAll([...HEROIMGS.flatMap(sheetNames), ...sheetNames('hero_float')]);
+  loadAll(['title', ...HEROIMGS.flatMap(sheetNames), ...sheetNames('hero_float')]);
 });
 if (typeof globalThis !== 'undefined') Object.assign(globalThis, { startGame, go, perform, perform2, has, give, lose, choose, D, HERO: G.hero });

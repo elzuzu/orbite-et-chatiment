@@ -24,11 +24,11 @@ function passerTxt(t) { if (t < 2) return; cx.font = 'bold 24px ' + FONT; cx.tex
 function planOuverture(t) {
   let i = 0; while (i < OUV.length - 1 && t >= OUV[i + 1][0]) i++; const [t0, bg, pers, nom, role] = OUV[i], u = Math.max(0, t - t0), d = (OUV[i + 1] ? OUV[i + 1][0] : OUVFIN) - t0, s = i % 2 ? -1 : 1;
   cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H);
-  if (bg === 'title') { const im = img(bg), k = 1 + .5 * Math.pow(1 - Math.min(1, u / .35), 3) + u * .004; if (im.ok) { const a = Math.max(0, .5 - u) * 26; cx.save(); cx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); cadre(im, k, 0, 0); cx.restore(); } }
+  if (bg === 'title') { const im = decor(bg), k = 1 + .5 * Math.pow(1 - Math.min(1, u / .35), 3) + u * .004; if (im.ok) { const a = Math.max(0, .5 - u) * 26; cx.save(); cx.translate((Math.random() - .5) * a, (Math.random() - .5) * a); cadre(im, k, 0, 0); cx.restore(); } }
   else if (!bg) { cx.textAlign = 'center'; cx.font = 'italic 52px ' + FONT; txt(nom, W / 2, H / 2 - 30, '#fff3d6'); if (u > 1.7) { cx.font = 'bold 60px ' + FONT; txt(role, W / 2, H / 2 + 60, '#ffb347'); } }
   else {
-    const im = img(bg); if (im.ok) cadre(im, 1.12, s * (u / d * 1.6 - .8), .2); const g = cx.createLinearGradient(0, 0, W, 0), n = 'rgba(8,4,28,.88)', v = 'rgba(8,4,28,.12)'; g.addColorStop(s > 0 ? 1 : 0, n); g.addColorStop(s > 0 ? .3 : .7, v); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
-    const p = pers && img(pers); if (p && p.ok) { const h = 930, w = p.width * h / p.height, b = Math.abs(Math.sin(u / .7725 * Math.PI)) * 12, x = (s > 0 ? W * .27 : W * .73) - s * (1 - rebond(u / .45)) * 900; cx.drawImage(p, x - w / 2, H + 60 - h - b, w, h); }
+    const im = decor(bg); if (im.ok) cadre(im, 1.12, s * (u / d * 1.6 - .8), .2); const g = cx.createLinearGradient(0, 0, W, 0), n = 'rgba(8,4,28,.88)', v = 'rgba(8,4,28,.12)'; g.addColorStop(s > 0 ? 1 : 0, n); g.addColorStop(s > 0 ? .3 : .7, v); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    const p = pers && img(pers); if (p && p.ok) { const h = 930, w = p.width * h / p.height, b = Math.abs(Math.sin(u / .7725 * Math.PI)) * 12, x = (s > 0 ? W * .27 : W * .73) - s * (1 - rebond(u / .45)) * 900; const e = pers.slice(0, -2); if (anim() && pantin(e, 0, e)) { const q = w / p.width; cx.drawImage(P2, 0, 0, p.width + PM * 2, p.height, x - w / 2 - PM * q, H + 60 - h - b, w + PM * 2 * q, h); } else cx.drawImage(p, x - w / 2, H + 60 - h - b, w, h); }
     const tx = (s > 0 ? W * .7 : W * .3) + s * (1 - rebond((u - .12) / .45)) * 1100; cx.textAlign = 'center'; let f = 104; cx.font = `bold ${f}px ` + FONT; while (cx.measureText(nom).width > 960 && f > 40) cx.font = `bold ${f -= 4}px ` + FONT; txt(nom, tx, H * .5, '#ffb347');
     if (u > .7) { cx.font = 'italic 46px ' + FONT; cx.globalAlpha = Math.min(1, (u - .7) * 4); txt(role, s > 0 ? W * .7 : W * .3, H * .5 + 76, '#fff3d6'); cx.globalAlpha = 1; }
   }
@@ -80,7 +80,7 @@ async function generique() {
   const L = [[0, 'ORBITE & CHÂTIMENT', 2], [80, 'Une aventure de Gontran Lagrange', 0]]; let y = 230; for (const [t, ...n] of CREDITS) { L.push([y, t, 0]); y += 58; for (const l of n) { L.push([y, l, 1]); y += 62; } y += 62; }
   music('generique'); const t = horloge('generique'), FIN = 137, bas = H - 190, v = (y + 60) / (FIN - 14);
   G.plan = () => {
-    const s = t(); cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H); const im = img('cs_beach'); if (im.ok) { cx.globalAlpha = .3; cadre(im, 1.06, Math.sin(s / 20) * .8, 0); cx.globalAlpha = 1; }
+    const s = t(); cx.fillStyle = '#05030f'; cx.fillRect(0, 0, W, H); const im = decor('cs_beach'); if (im.ok) { cx.globalAlpha = .3; cadre(im, 1.06, Math.sin(s / 20) * .8, 0); cx.globalAlpha = 1; }
     cx.textAlign = 'center'; for (const [ly, l, k] of L) { const yy = bas - 40 + ly - s * v; if (yy < -60 || yy > bas) continue; cx.globalAlpha = Math.min(1, (bas - yy) / 90, Math.max(0, (yy + 40) / 90)); cx.font = (k === 2 ? 'bold 88px ' : k ? 'bold 44px ' : 'italic 33px ') + FONT; txt(l, W / 2, yy, k === 2 ? '#ffb347' : k ? '#fff3d6' : '#9fd6ff'); } cx.globalAlpha = 1;
     const p = PAROLES.find(q => s >= q[0] - .7 && s < q[1] + .5); if (p) {
       cx.fillStyle = 'rgba(5,3,20,.72)'; cx.fillRect(0, H - 150, W, 150); cx.font = (p[3] ? 'italic ' : 'bold ') + '50px ' + FONT; const w = cx.measureText(p[2]).width, x = W / 2 - w / 2, k = Math.max(0, Math.min(1, (s - p[0]) / (p[1] - p[0]))); txt(p[2], W / 2, H - 60, '#fff3d6');
