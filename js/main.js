@@ -5,6 +5,7 @@ async function startGame(mode, long) {
 }
 if (!HEADLESS) addEventListener('DOMContentLoaded', () => {
   const o = LS.get('opts'); if (o) Object.assign(G.opts, o);
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, audioStart, { capture: true });
   UI.init(); UI.show(false); UI.title(true); music('titre');
   loadAll([...HEROIMGS.flatMap(sheetNames), ...sheetNames('hero_float')]);
 });
