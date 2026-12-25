@@ -133,7 +133,7 @@ AV: Un « petit monsieur à poil court ». Merci. On évite l'autre mot.` },
 FRA: *silence*
 ANA: On nous l'avait jamais proposé. D'habitude, on nous donne une épreuve de boue.` },
         { q: 'Je vous laisse en parler.', end: 1, a: `FRA: On va en parler. En CRIANT.` }]) },
-    poing: { c: 'POI', img: () => F.jetonC ? 'npc_poing2' : 'npc_poing', also: ['npc_poing2'], x: 1690, y: 868, if: () => F.pontOk, at: [1540, 872, 'r'], look: () => g(F.jetonC ? "Poing serre sa peluche. Je n'ai rien dans l'œil. C'est du pollen." : "Un tout petit… monsieur poilu. Il serre un jeton de pierre contre lui, comme si c'était quelqu'un. L'étiquette dit : « Poing ».\nAV: UN MACAQUE N'EST PAS UN — … je n'ai rien dit."),
+    poing: { c: 'POI', img: () => F.jetonC ? 'npc_poing2' : 'npc_poing', also: ['npc_poing2'], x: 1690, y: 868, if: () => F.pontOk, at: [1540, 872, 'r'], look: () => D(F.jetonC ? "Poing serre sa peluche. Je n'ai rien dans l'œil. C'est du pollen." : "Un tout petit… monsieur poilu. Il serre un jeton de pierre contre lui, comme si c'était quelqu'un. L'étiquette dit : « Poing ».\nAV: UN MACAQUE N'EST PAS UN — … je n'ai rien dit."),
       on: { banane: async () => { if (F.poingB) return; lose('banane'); F.poingB = 1; await D(`POI: Hou ?
 Tiens. Elle est un peu carrée.
 POI: *mange la banane, l'étiquette et un bout de ma manche*
