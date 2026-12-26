@@ -70,7 +70,7 @@ N: Le voisin du dessus : « ET MOI JE VEUX DORMIR ! »`,
     hublot: { n: 'hublot', r: [860,290,270,250], look: ["« Vue dégagée », disait l'annonce. C'est un mur. Un mur en briques. Dans l'espace. Quelqu'un a payé pour livrer des briques dans l'espace.", "Le mur n'a pas bougé. Au moins un truc stable dans ma vie."] },
     frigo: { n: 'mini-frigo', near: 1, r: [985,665,145,170], look: ["Dedans : un demi-citron et une moutarde de l'autre millénaire. Je m'en sers surtout pour m'éclairer.", "Le citron a commencé une carrière de penicilline."], open: "J'ouvre, je regarde, je referme. Dans dix minutes je reviendrai vérifier si un repas est apparu." },
     jeux: { n: 'étagère de jeux', r: [1175,290,180,220], look: ["Toutes mes boîtes de jeux. Aucune ne contient de disque. Les anciens payaient déjà très cher des boîtes vides. Les archéologues penchent pour des offrandes.", "J'ai précommandé le prochain à ma naissance. Je suis 812 millionième dans la file."] },
-    telev: { n: 'vieille télé', r: [1360,240,170,170], look: () => g(F.telec ? "Sans télécommande, c'est juste un aquarium à mensonges." : "Ma télé à tube. La télécommande est posée dessus. Elle capte trois chaînes : BFMétéorite, BFMétéorite+1, et la mire."), take: async () => { if (F.telec) return g("La télé pèse quarante kilos et un procès."); F.telec = 1; G.hero.pose = 'reach'; await wait(400); give('telecommande'); await g("La télécommande universelle. À moi, l'univers !"); }, use: () => zappe(), on: { telecommande: () => zappe() } },
+    telev: { n: 'vieille télé', r: [1360,240,170,170], at: [1548, 868, 'l'], look: () => g(F.telec ? "Sans télécommande, c'est juste un aquarium à mensonges." : "Ma télé à tube. La télécommande est posée dessus. Elle capte trois chaînes : BFMétéorite, BFMétéorite+1, et la mire."), take: async () => { if (F.telec) return g("La télé pèse quarante kilos et un procès."); F.telec = 1; G.hero.pose = 'reach'; await wait(400); give('telecommande'); await g("La télécommande universelle. À moi, l'univers !"); }, use: () => zappe(), on: { telecommande: () => zappe() } },
     photo: { n: 'bande de photos', r: [1530,475,55,135], if: () => !F.photo, look: "Une bande de Photomaton. Moi, quatre fois, sans sourire. J'avais mis une pièce pour être beau, elle n'a pas été rendue.", take: async () => { F.photo = 1; give('photo'); await g("Je prends une photo d'identité. Pour les papiers, ou pour la pierre tombale."); } },
     chaise: { n: 'chaise de gamer', r: [1300,520,220,360], look: "Ma chaise de gamer. Le scotch la tient, et elle me tient. C'est un couple solide." },
     lettre: { n: 'lettre de France Travail', r: [1028,668,90,60], pri: .5, look: [`« Cher Monsieur LAGRANGE, votre conseiller a trouvé un poste correspondant à votre profil : PIRATE (CDD, 35 h, panier-repas). »
@@ -80,12 +80,12 @@ C'est un signe du destin ! Enfin, un signe de l'administration. C'est plus lent,
   } });
 
 /* ===================== QUAI ===================== */
-R('quai', { name: 'Quai de la station', bg: 'bg_quai', music: 'station', act: 1, walk: [[640, 790], [1290, 800], [1560, 700], [1640, 700], [1760, 880], [430, 880]], sc: [700, 270, 880, 400], fx: [['flick', 830, 160, 300, 'rgba(255,190,90,1)'], ['glow', 1715, 200, 260, 'rgba(255,80,140,1)'], ['dust', 16]],
+R('quai', { name: 'Quai de la station', bg: 'bg_quai', music: 'station', act: 1, walk: [[640, 790], [1290, 800], [1560, 700], [1640, 700], [1760, 880], [300, 880], [330, 918], [520, 872]], sc: [700, 270, 880, 400], fx: [['flick', 830, 160, 300, 'rgba(255,190,90,1)'], ['glow', 1715, 200, 260, 'rgba(255,80,140,1)'], ['dust', 16]],
   entry: { def: [900, 850, 'f'], appart: [640, 840, 'r'], hall: [1400, 850, 'l'], toilettes: [1590, 720, 'f'], musee: [1640, 760, 'l'] },
   first: `Châtelet-Les-Astres. Le plus grand nœud de correspondances de la galaxie. Personne n'en est jamais ressorti par la bonne sortie.
 On raconte qu'un touriste y cherche encore « le RER B ». Plus personne ne sait ce que c'était. Lui non plus.`,
   hs: {
-    escalator: { n: 'escalator', r: [110, 230, 480, 480], exit: () => { sfx('step'); return 'appart'; }, look: ["Escalator en panne depuis sept ans. L'affichette, « Nous faisons notre maximum », est bien plus ancienne que l'escalator. On se la transmet, de panne en panne.", "Techniquement, un escalator en panne, c'est un escalier. Mais il a fallu trois commissions pour l'admettre."] },
+    escalator: { n: 'escalator', r: [110, 230, 480, 480], at: [345, 936, 'b'], exit: () => { sfx('step'); return 'appart'; }, look: ["Escalator en panne depuis sept ans. L'affichette, « Nous faisons notre maximum », est bien plus ancienne que l'escalator. On se la transmet, de panne en panne.", "Techniquement, un escalator en panne, c'est un escalier. Mais il a fallu trois commissions pour l'admettre."] },
     cone: { n: 'cônes', r: [130, 740, 120, 150], look: "Des cônes de chantier. Le symbole universel de « on commence, mais on ne finit pas »." },
     panneau: { n: 'panneau', r: [725, 300, 390, 120], look: "« CHÂTELET-LES-ASTRES ». En dessous, quelqu'un a gravé : « Ici, j'ai perdu ma jeunesse et ma carte Navigo »." },
     affiche: { n: 'affiche déchirée', r: [720, 480, 90, 120], look: ["Une vieille affiche de cinéma : « AVENGEURS : RETRAITE JOUR ». L'histoire de douze super-héros qui attendent leur trimestre manquant.", "Dessous, il y a « DUNE, QUATORZIÈME PARTIE : ENCORE DU SABLE »."] },
@@ -191,7 +191,7 @@ PQ: Capitaine, mon papier est à vous. Je vous attends dans le hall. Je pars en 
         ]); } } } });
 
 /* ===================== HALL ===================== */
-R('hall', { name: 'Grand hall', bg: 'bg_hall', music: 'station', act: 1, walk: [[180, 790], [420, 772], [880, 768], [1480, 775], [1800, 880], [120, 880]], sc: [765, 290, 880, 400], fx: [['ember', 635, 690], ['flick', 540, 470, 200, 'rgba(255,80,200,1)'], ['glow', 1365, 420, 180, 'rgba(180,100,255,1)'], ['dust', 14]],
+R('hall', { name: 'Grand hall', bg: 'bg_hall', music: 'station', act: 1, sol: 990, walk: [[180, 790], [420, 772], [880, 768], [1480, 775], [1800, 880], [120, 880]], sc: [765, 290, 880, 400], fx: [['ember', 635, 690], ['flick', 540, 470, 200, 'rgba(255,80,200,1)'], ['glow', 1365, 420, 180, 'rgba(180,100,255,1)'], ['dust', 14]],
   fg: [{ z: 885, p: [[580, 700], [700, 700], [695, 800], [850, 830], [870, 880], [830, 930], [440, 940], [395, 880], [420, 820], [585, 800]] }],
   entry: { def: [1240, 868, 'l'], quai: [230, 800, 'r'], bar: [545, 780, 'f'], guichet: [890, 775, 'f'], schro: [1360, 790, 'f'], garage: [1640, 860, 'l'] },
   first: `Le grand hall. On y trouve de tout : un bar, une préfecture, une voyante. C'est-à-dire trois façons d'attendre sa mort.`,
@@ -209,7 +209,7 @@ RV: Âge estimé après écoute de la voix : 52 ans.` },
     dome: { n: 'coupole', r: [300, 0, 1250, 270], look: "La coupole. Trois vitres manquent. Le ministère parle d'« aération structurelle »." },
   },
   actors: {
-    fluo: { c: 'FLU', x: 330, y: 872, look: "Marie-Fluo. Elle tient ce rond-point, comme sa mère, et la mère de sa mère. Il figure sur les cartes à leur nom. Son gilet est rose. Il paraît qu'il ne l'a pas toujours été.",
+    fluo: { c: 'FLU', x: 330, y: 872, at: [470, 968, 'l'], look: "Marie-Fluo. Elle tient ce rond-point, comme sa mère, et la mère de sa mère. Il figure sur les cartes à leur nom. Son gilet est rose. Il paraît qu'il ne l'a pas toujours été.",
       on: { rapport: async () => { if (F.petition) return; await D(`FLU: C'est quoi, ce parpaing ?
 Le rapport annuel de la Cour des comptes. 1 200 pages.
 FLU: Quelqu'un l'a lu ?
@@ -532,8 +532,8 @@ N: Un policier vous tient l'échelle.`); F.mm = 1; await go('galerie'); } } },
     pyramide: { n: 'pyramide', r: [1060, 90, 500, 480], look: "La pyramide. Il lui manque un bout. L'original est chez un collectionneur qui « ne savait pas »." },
     billets: { n: 'billetterie', r: [1420, 530, 330, 390], at: [1210, 940, 'r'], look: "« Fermé. Réservez en ligne. » En ligne : « Réservez sur place. »" },
     file: { n: 'file d\'attente vide', r: [1100, 780, 300, 190], look: "Une file d'attente vide. J'ai fait la queue cinq minutes, par réflexe." },
-    camera: { n: 'caméra de surveillance', r: [1695, 425, 130, 115], look: "Une caméra de surveillance. Elle filme un mur. Le mur est très bien protégé." },
-    chaise: { n: 'chaise du gardien', r: [1665, 810, 140, 74], at: [1380, 884, 'r'], look: "La chaise du gardien de nuit. Elle est vide. C'est la mieux payée des deux." },
+    camera: { n: 'caméra de surveillance', r: [1695, 425, 130, 115], at: [1235, 952, 'r'], look: "Une caméra de surveillance. Elle filme un mur. Le mur est très bien protégé." },
+    chaise: { n: 'chaise du gardien', r: [1665, 810, 140, 74], at: [1235, 952, 'r'], look: "La chaise du gardien de nuit. Elle est vide. C'est la mieux payée des deux." },
   } });
 R('galerie', { name: "Galerie d'Apollon 11", bg: 'bg_galerie', music: 'palais', act: 1, walk: [[380, 850], [1290, 850], [1540, 900], [1540, 884], [380, 884]], sc: [840, 420, 884, 460], fx: [['glow', 975, 520, 260, 'rgba(255,220,150,1)'], ['dust', 24]], entry: { def: [430, 860, 'r'] },
   first: async () => { await D(`La Galerie d'Apollon 11 ! Les joyaux de la couronne, les cosmonautes en toge…
@@ -548,7 +548,7 @@ Le…
 SOL: Je sais ce que c'est. Je voulais voir si tu tiendrais jusqu'au bout.`); },
   hs: {
     fenetre: { n: 'fenêtre (sortie)', r: [230, 250, 310, 560], at: [420, 855, 'l'], exit: 'musee', look: "La fenêtre par laquelle je suis entré. On dirait l'accès officiel : il y a un paillasson." },
-    couronne: { n: 'couronne', r: [790, 390, 370, 480], at: [770, 875, 'r'], look: ["La couronne de l'impératrice. 1 354 diamants, 56 émeraudes, et une étiquette « Made in Guangzhou ».", "La vitrine n'est pas fermée. Il y a un mot : « Merci de refermer après. »"],
+    couronne: { n: 'couronne', r: [790, 390, 370, 480], at: [745, 882, 'r'], look: ["La couronne de l'impératrice. 1 354 diamants, 56 émeraudes, et une étiquette « Made in Guangzhou ».", "La vitrine n'est pas fermée. Il y a un mot : « Merci de refermer après. »"],
       take: async () => { if (!F.alarme) return D(`Je pourrais la prendre… et repartir tranquillement. Personne ne s'en apercevrait avant l'inventaire. En 2540.
 Mais il me faut un CASIER JUDICIAIRE. Donc il faut qu'on m'ARRÊTE. Et pour ça, il faudrait que cette alarme sonne au moins une fois dans sa vie.`);
         G.hero.pose = 'reach'; await wait(500); F.courPrise = 1; sfx('alarm'); await D(`*wait 700
@@ -571,7 +571,7 @@ SOL: …Je t'observe depuis cinq minutes, et je n'ai toujours pas décidé si tu
     fond: { n: 'salle suivante', r: [1180, 460, 150, 220], at: [1200, 884, 'b'], look: "La salle suivante : « Art contemporain ». Elle est vide. Je ne sais pas si on l'a volée ou si c'est l'œuvre." },
   },
   actors: {
-    gardien: { c: 'GAR', x: 1420, y: 866, h: 330, look: "Le gardien. Il dort si profondément qu'il cotise pour deux.", talk: [`GAR: Zzz… passez, passez… c'est gratuit le premier dimanche… zzz…`, `GAR: Zzz… non, chérie, je ne dors pas… je préserve le patrimoine… zzz…`], push: "Je l'ai secoué. Une bulle de morve m'a jugé.", on: { '*': `GAR: Zzz… pas de pourboire… zzz… bon, si.` } },
+    gardien: { c: 'GAR', x: 1420, y: 866, h: 330, at: [1245, 895, 'r'], look: "Le gardien. Il dort si profondément qu'il cotise pour deux.", talk: [`GAR: Zzz… passez, passez… c'est gratuit le premier dimanche… zzz…`, `GAR: Zzz… non, chérie, je ne dors pas… je préserve le patrimoine… zzz…`], push: "Je l'ai secoué. Une bulle de morve m'a jugé.", on: { '*': `GAR: Zzz… pas de pourboire… zzz… bon, si.` } },
     solene: { c: 'SOL', x: 640, y: 862, look: "Solène Éclipse. Manteau rouge, cheveux d'argent, regard qui vous met en demeure.",
       talk: () => tree('solene1', [
         { q: 'Vous volez quoi, au juste ?', a: `SOL: Je ne vole pas. Je redistribue. Vers le haut du panier, puis vers le bas. Il y a des frais de dossier.` },
@@ -589,7 +589,7 @@ SOL: L'alarme est coupée depuis des années. Si tu tiens vraiment à être pris
   } });
 
 /* ===================== MADAME SCHRÖDINGER ===================== */
-R('schro', { name: 'Madame Schrödinger', bg: 'bg_schro', music: 'voyante', walk: [[560, 850], [1640, 850], [1640, 884], [560, 884]], sc: [850, 440, 884, 470], fx: [['glow', 960, 600, 260, 'rgba(120,220,255,1)'], ['steam', 1075, 620], ['glow', 1410, 600, 120, 'rgba(120,255,120,1)'], ['dust', 20, '210,170,255']],
+R('schro', { name: 'Madame Schrödinger', bg: 'bg_schro', music: 'voyante', walk: [[560, 850], [1640, 850], [1640, 1004], [500, 1004]], sc: [850, 440, 1004, 520], fx: [['glow', 960, 600, 260, 'rgba(120,220,255,1)'], ['steam', 1075, 620], ['glow', 1410, 600, 120, 'rgba(120,255,120,1)'], ['dust', 20, '210,170,255']],
   fg: [{ z: 700, p: [[710, 690], [740, 655], [770, 640], [785, 560], [800, 560], [812, 635], [905, 628], [908, 590], [935, 548], [985, 548], [1013, 590], [1012, 628], [1180, 645], [1225, 690], [1225, 830], [710, 830]] }], entry: { def: [1560, 868, 'l'] },
   first: `Ça sent l'encens, la soudure et le colis abandonné.
 N: Au-dessus de la porte : « Madame Schrödinger est à la fois présente et absente. Repassez pour le savoir. »`,
@@ -597,14 +597,14 @@ N: Au-dessus de la porte : « Madame Schrödinger est à la fois présente et ab
   hs: {
     colis: { n: 'colis en attente', r: [180, 90, 310, 780], look: ["Des centaines de colis à trois balles venus de l'autre bout de la galaxie. Taxe de douane : trois balles aussi. L'univers cherche l'équilibre.", "Il y a un colis à mon nom. Livré par moi. Je n'avais pas sonné assez fort."] },
     bocaux: { n: 'bocaux', r: [630, 200, 240, 380], look: "Un bocal d'yeux, un bocal de batteries. Il faut bien lire l'étiquette avant d'avaler." },
-    boule: { n: 'boule de cristal', r: [905, 540, 115, 130], look: ["Je vois… un homme grand, beau, riche. Ah non, c'est un reflet de l'affiche derrière moi.", "La boule indique « Mise à jour requise ». L'avenir est en version bêta."] },
-    tels: { n: 'téléphones démontés', r: [1030, 630, 170, 70], look: "Des téléphones ouverts en deux. Elle remplace les écrans et lit dans les notifications." },
+    boule: { n: 'boule de cristal', r: [905, 540, 115, 130], at: [1285, 880, 'l'], look: ["Je vois… un homme grand, beau, riche. Ah non, c'est un reflet de l'affiche derrière moi.", "La boule indique « Mise à jour requise ». L'avenir est en version bêta."] },
+    tels: { n: 'téléphones démontés', r: [1030, 630, 170, 70], at: [1285, 880, 'l'], look: "Des téléphones ouverts en deux. Elle remplace les écrans et lit dans les notifications." },
     carton: { n: 'carton avec un trou', r: [1340, 500, 235, 190], at: [1300, 868, 'r'], look: ["Un carton percé, avec une lueur verte. Ça ronronne et ça ne ronronne pas.", "Sur le carton : « NE PAS SECOUER. NE PAS OUVRIR. NE PAS CONCLURE. »"], open: "Si j'ouvre, je décide s'il est mort ou vivant. Je n'ai déjà pas réussi à choisir une mutuelle.", take: () => ROOMS.schro.hs.carton.use(), use: async () => { if (F.poils) return g("J'ai déjà pris des poils. Le chat m'a griffé et pas griffé. Je saigne à 50 %."); F.poils = 1; G.hero.pose = 'reach'; await wait(500); sfx('zap'); await D(`Je passe la main dans le trou…
 AÏE ! Ou pas aïe ! Je ne sais pas !`); give('poils'); await g("Une poignée de poils de chat. C'est déjà ça. Ou c'est pas ça."); } },
     horloges: { n: 'horloges', r: [1370, 80, 200, 410], look: "Des dizaines d'horloges, toutes à une heure différente. Comme les trains." },
     rideau: { n: 'sortie', r: [1620, 230, 200, 640], exit: () => G.s.act >= 2 ? 'peage' : 'hall', look: "Un rideau de perles. Le seul système d'alarme qui vous caresse le visage." },
   },
-  actors: { schro: { c: 'SCH', x: 960, y: 745, h: 440, z: 690, behind: 1, if: () => !!F.schroIci, at: [1130, 875, 'l'], look: "Madame Schrödinger. Une moitié d'elle est là, l'autre est en télétravail.",
+  actors: { schro: { c: 'SCH', x: 960, y: 745, h: 440, z: 690, behind: 1, if: () => !!F.schroIci, at: [1285, 880, 'l'], look: "Madame Schrödinger. Une moitié d'elle est là, l'autre est en télétravail.",
     on: { tel: `SCH: Écran fissuré, batterie fatiguée, propriétaire idem. Pour l'écran, je peux faire quelque chose.`, photo: `SCH: Je vois un homme qui n'a pas souri. Et qui a eu raison.`, bracelet: `SCH: Garde ce bracelet, mon petit. Un jour, il t'ouvrira une porte qu'aucune clé n'ouvre. Je le sais, j'ai lu la notice.`, '*': `SCH: Les esprits disent « non ». Enfin, un « non » avec une superposition de « bof ».` },
     talk: () => tree(G.s.act >= 2 ? 'schro2' : 'schro', G.s.act >= 2 ? SCHRO2 : [
       { q: 'Vous êtes Madame Schrödinger ?', a: `SCH: Oui et non. Mais surtout, tu dois cocher une case.

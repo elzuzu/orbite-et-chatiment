@@ -111,13 +111,19 @@ function clampPoly(p, x, y) { if (!p || inPoly(p, x, y)) return [x, y]; let best
 function depthH(y) { const s = G.room && G.room.sc || [700, 300, 880, 430]; const t = Math.max(-.3, Math.min(1.45, (y - s[0]) / (s[2] - s[0]))); return s[1] + (s[3] - s[1]) * t; }
 /* Ce qui barre la route : les meubles posés dans la zone de marche (OBS, dans lieux.js) et les pieds des personnages debout. */
 const OBS = {};
+/* Un meuble tient au large la largeur des pieds du héros : on compare des points, mais il n'en est pas un. */
+const PIEDS = 34, AULARGE = new WeakMap();
+function auLarge(p) {
+  let q = AULARGE.get(p); if (q) return q; const X = p.map(a => a[0]), a = Math.min(...X), b = Math.max(...X), d = Math.max(20, (b - a) / 4);
+  q = p.map(([x, y]) => [x + PIEDS * Math.max(-1, Math.min(1, (x - (a + b) / 2) / d)), y]); AULARGE.set(p, q); return q;
+}
 function pied(a) {
   const c = CHARS[a.c] || {}; if (Array.isArray(a.pied)) { const [x0, y0, x1, y1] = a.pied; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
   if (a.pied === 0 || a.z || a.behind || a.deco || a.holo || c.holo || c.float) return null;
   const rx = Math.max(48, Math.min(105, actorRect(a)[2] * .36 + 18)), ry = 15, y = a.y - 2; return [[-1, -.4], [-.6, -1], [.6, -1], [1, -.4], [1, .4], [.6, 1], [-.6, 1], [-1, .4]].map(q => [a.x + q[0] * rx, y + q[1] * ry]);
 }
 function obstacles() {
-  const r = G.room, o = []; if (!r || r.noHero || r.float) return o; for (const q of [...(OBS[r.bg] || []), ...(r.obs || [])]) if (!q.si || q.si()) o.push(q.p || q);
+  const r = G.room, o = []; if (!r || r.noHero || r.float) return o; for (const q of [...(OBS[r.bg] || []), ...(r.obs || [])]) if (!q.si || q.si()) o.push(auLarge(q.p || q));
   for (const src of [r.actors, G.tmpActors]) for (const k in src) if (vis(src[k])) { const p = pied(src[k]); if (p) o.push(p); } return o;
 }
 const barre = (O, x, y) => O.some(p => inPoly(p, x, y));
