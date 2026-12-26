@@ -6,7 +6,9 @@ const OEIL = typeof YEUX !== 'undefined' ? YEUX : {}, ASTRES = typeof ETOILES !=
 let vieLente = false, vieGarde = true, vieMoy = 0, vieN = 0;
 const anim = () => G.opts.vie !== 0 && !vieLente;
 /* machine trop lente (moins de 22 images par seconde pendant 5 secondes) : on coupe les animations */
-function vieMesure(ms) { if (!vieGarde || vieLente || ms > 400 || document.hidden) return; vieMoy = vieMoy ? vieMoy * .98 + ms * .02 : ms; if (vieMoy > 45) { if (++vieN > 110) { vieLente = true; console.info('animations coupées : machine trop lente'); } } else vieN = 0; }
+function vieMesure(ms) { if (!vieGarde || vieLente || ms > 400 || document.hidden) return; vieMoy = vieMoy ? vieMoy * .98 + ms * .02 : ms; if (vieMoy > (G.plan ? 70 : 45)) { if (++vieN > 110) { vieLente = G.plan ? 'plan' : true; console.info('animations coupées : machine trop lente'); } } else vieN = 0; }
+/* l'intro et le générique dessinent plus que le jeu : ce qu'on y coupe revient ensuite */
+function vieReprise() { if (vieLente !== true) vieLente = false; vieN = vieMoy = 0; }
 const hz = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const lisse = (a, b, v) => { v = Math.min(1, Math.max(0, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 const graines = {}, graine = id => graines[id] ??= [...String(id)].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7) / 9973;
