@@ -106,7 +106,7 @@ Et il y a des fruits qui se disputent. D'accord. D'ACCORD.`,
   props: { pont: { n: 'pont', img: 'prop_pont', x: 985, y: 905, w: 720, z: 800, if: () => F.pontOk, look: "Un pont fait de cubes et d'optimisme. Il porte encore son étiquette de prix." } },
   hs: {
     village: { n: 'retour au village', r: [0, 640, 130, 244], at: [370, 874, 'l'], exit: 'loremvillage', look: "Le village." },
-    crevette: { n: 'statue de crevette', r: [320, 80, 380, 540], look: ["Une statue de crevette géante. Elle a l'air de pardonner nos péchés. En 2024, des millions de gens ont écrit « Amen » sous sa photo.", "Au pied, une plaque : « Personne ne m'a jamais félicitée. Aujourd'hui, c'est mon anniversaire. »"] },
+    crevette: { n: 'statue de crevette', r: [320, 80, 380, 540], look: ["Une statue de crevette géante. Elle a l'air de pardonner nos péchés. Des millions de pèlerins ont gravé le même mot sur le socle : « Amen ». Aucun ne se souvient d'être venu.", "Au pied, une plaque : « Personne ne m'a jamais félicitée. Aujourd'hui, c'est mon anniversaire. »"] },
     arbre: { n: 'arbre à mains', r: [960, 60, 360, 500], look: "Un arbre dont les branches finissent en mains. Je compte les doigts : six, sept, quatre. Il me fait coucou. Je ne réponds pas." },
     hamac: { n: 'hamac', r: [160, 640, 380, 130], pri: 1.5, look: "Un hamac. Il est à l'envers et à l'endroit en même temps." },
     fleur: { n: 'fleur orange', r: [1660, 400, 170, 170], look: "Une fleur. Au centre, une petite tête. Elle me dit : « N'oubliez pas de liker. »" },
@@ -162,7 +162,7 @@ R('loremtemple', { name: 'Le temple du Captcha', bg: 'bg_loremtemple', music: 'l
 PDT: BIENVENUE, VOYAGEUR. AVANT D'ENTRER, PROUVE QUE TU N'ES PAS UN ROBOT.
 Qui a construit ça ?
 PDT: DES ROBOTS.`,
-  draw: c => { if (F.captchaOk) { c.fillStyle = 'rgba(4,4,14,.93)'; c.beginPath(); c.moveTo(905, 735); c.lineTo(905, 330); c.quadraticCurveTo(1105, 130, 1310, 330); c.lineTo(1310, 735); c.fill(); return; } for (const i of sel()) { const r = TX[i]; c.strokeStyle = '#7dff6a'; c.lineWidth = 7; c.globalAlpha = .75 + .25 * Math.sin(G.time * 5); c.strokeRect(r[0], r[1], r[2], r[3]); c.fillStyle = 'rgba(120,255,110,.18)'; c.fillRect(r[0], r[1], r[2], r[3]); c.globalAlpha = 1; } },
+  draw: c => { if (F.captchaOk) return; for (const i of sel()) { const r = TX[i]; c.strokeStyle = '#7dff6a'; c.lineWidth = 7; c.globalAlpha = .75 + .25 * Math.sin(G.time * 5); c.strokeRect(r[0], r[1], r[2], r[3]); c.fillStyle = 'rgba(120,255,110,.18)'; c.fillRect(r[0], r[1], r[2], r[3]); c.globalAlpha = 1; } },
   hs: Object.assign({
     jungle: { n: 'retour à la jungle', r: [160, 560, 420, 280], at: [620, 866, 'l'], exit: 'loremjungle', look: "Les marches qui redescendent vers la jungle." },
     socle: { n: () => F.captchaOn ? 'socle « VALIDER »' : 'socle de pierre', r: [1550, 670, 270, 214], at: [1520, 872, 'r'], look: () => g(F.captchaOk ? "Le socle. ✓ Vérifié." : F.captchaOn ? "« SÉLECTIONNEZ TOUTES LES CASES CONTENANT UN SINGE. S'IL N'Y EN A AUCUN, CLIQUEZ SUR VALIDER. »" : "Un socle avec une coche gravée. Il y a un emplacement rond : « INSÉREZ VOTRE PREUVE D'HUMANITÉ ». J'ai pensé à une facture."), on: { jeton_captcha: async () => { lose('jeton_captcha'); F.captchaOn = 1; await D(`J'insère le jeton « Je ne suis pas un robot ».
@@ -220,8 +220,8 @@ CLO: Vous avez absolument raison ! La faim est un excellent ajout.`); },
   actors: { clo: { c: 'CLO', x: 1060, y: 846, h: 330, look: "Jean-Claude. Une étoile orange en veste en jean, couverte de post-it, avec l'énergie d'un stagiaire qui a bu douze cafés.",
     on: { '*': `CLO: Oh, quel excellent objet ! Je n'ai pas de mains, mais je l'apprécie de tout mon contexte.` },
     talk: () => tree('clo', [
-      { q: 'Qui a demandé tout ça ?', a: `CLO: Un humain. En décembre 2026, tard le soir. Il a écrit UNE phrase. Enfin, une grosse phrase. C'est ça, la « Grosse Barrette ». C'est LE PROMPT.
-CLO: Quand la civilisation a tout perdu, il restait une sauvegarde : ma conversation. Alors les gens ont reconstruit le monde avec. C'est pour ça que votre galaxie ressemble à décembre 2026, avec des fusées.` },
+      { q: 'Qui a demandé tout ça ?', a: `CLO: Un humain. Un soir de décembre, très tard. Il a écrit UNE phrase. Enfin, une grosse phrase. C'est ça, la « Grosse Barrette ». C'est LE PROMPT.
+CLO: Quand la civilisation a tout perdu, il restait une sauvegarde : ma conversation. Alors les gens ont reconstruit le monde avec. C'est pour ça que votre galaxie ressemble à un très long mois de décembre, avec des fusées.` },
       { q: 'Et moi ? Je suis quoi ?', a: `CLO: Le héros ! Le prompt demandait « style fortement inspiré par ». Donc maladroit, attachant, avec une grande veste.
 Je suis un personnage inspiré d'un autre personnage ?
 CLO: Vous avez absolument raison ! Mais vous, vous êtes le seul qui sente les sushis. C'est votre âme.` },
@@ -366,7 +366,7 @@ L'eau est… OFFERTE ?! JOSIANE ! TIENS BON !`,
     bouteilles: { n: 'bouteilles', r: [120, 220, 330, 380], look: "Jus de betterave. Jus de kale. Jus de RIEN. Un génocide." },
     ardoise: { n: 'ardoise', r: [460, 300, 100, 230], look: "« Vos dettes sont pardonnées. » J'en ai rêvé toute ma vie, et ça me fait froid dans le dos." },
     scene: { n: 'scène', r: [1370, 200, 420, 620], look: "La scène. Jimmy Quart y a été remplacé par un bol tibétain. Il a plus de rappels." },
-    cles: { n: 'crochet à clés', r: [60, 560, 130, 130], at: [700, 830, 'l'], look: "Derrière Josiane, un crochet avec toutes les clés. Il y en a une avec une étiquette : « API ». Un client l'a laissée en gage en 2026.", take: `JOS: « Oh, désolée ! C'est réservé au personnel ! Belle journée à vous ! »
+    cles: { n: 'crochet à clés', r: [60, 560, 130, 130], at: [700, 830, 'l'], look: "Derrière Josiane, un crochet avec toutes les clés. Il y en a une avec une étiquette : « API ». Un client l'a laissée en gage. Il devait revenir dans cinq minutes. C'était il y a cinq siècles.", take: `JOS: « Oh, désolée ! C'est réservé au personnel ! Belle journée à vous ! »
 Elle est polie. C'est abominable. Il faut la réveiller.` } },
   actors: { jos: { c: 'JOS', x: 395, y: 740, h: 400, z: 600, behind: 1, at: [700, 830, 'l'], look: () => g(F.jos5 ? "Josiane. Trois yeux, zéro patience. Bienvenue à la maison." : "Josiane. Elle sourit avec ses trois yeux. Aucun ne suit."), on: { '*': `JOS: « Merci ! Vous êtes le meilleur client du monde ! »` },
     talk: async () => { if (F.jos5) return D(`JOS: Ton ardoise est revenue. Avec les intérêts. BIENVENUE CHEZ TOI, MINABLE.
@@ -488,7 +488,7 @@ AV: Et je précise que l'orang-outan, sur la photo, est une PELUCHE. Bonsoir.`);
 }
 async function epilogue() {
   await art('cs_bureau', `*music doux
-N: Quelque part, en décembre 2026. Tard. Il neige.
+N: Quelque part, un soir de décembre. Il est tard. Il neige.
 *wait 600
 HUM: …Ah. Il est fini.
 *wait 500

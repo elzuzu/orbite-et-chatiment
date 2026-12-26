@@ -1,7 +1,7 @@
 // Charge le jeu dans un contexte Node sans navigateur.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const JS = path.join(__dirname, '..', 'game', 'js');
-const FILES = ['engine', 'vie', 'film', 'decors', 'audio', 'cast', 'acte1', 'acte2', 'acte2b', 'acte3', 'acte45', 'indices', 'pensees', 'carnet', 'generiques', 'interface', 'main'];
+const FILES = ['engine', 'vie', 'film', 'decors', 'lieux', 'etats', 'audio', 'cast', 'acte1', 'acte2', 'acte2b', 'acte3', 'acte45', 'indices', 'pensees', 'carnet', 'generiques', 'interface', 'main'];
 exports.load = (seed = 1) => {
   const rnd = (a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; })(seed);
   const M = Object.create(Math); for (const k of Object.getOwnPropertyNames(Math)) M[k] = Math[k]; M.random = rnd;

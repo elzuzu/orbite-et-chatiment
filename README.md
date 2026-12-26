@@ -50,9 +50,10 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
 - **Quatre scènes après le générique**, selon la phrase choisie à la fin.
 - **De l'aide sans honte** : une liste de choses à faire, un album qui résume l'histoire, et Tonton Gérard, qui donne trois indices par énigme, du subtil au honteux.
 - **37 cartes de quiz** à trouver dans les décors.
+- **Des décors qui réagissent** : ce qu'on ramasse disparaît, les portes s'ouvrent, les télés ont des programmes. Mauvais.
 - **Une introduction racontée** : Barbe-Bulle, son trésor, son naufrage, et le livreur de sushis qui va tout réveiller.
 - **Une vraie bande originale**, et une chanson de fin en karaoké.
-- **Tout le monde parle** : 2 919 répliques enregistrées, une voix inventée pour chaque personnage.
+- **Tout le monde parle** : 2 933 répliques enregistrées, une voix inventée pour chaque personnage.
 - **Bruitages** fabriqués en direct par le code.
 
 <table>
@@ -81,7 +82,7 @@ Chaque réplique a été réécoutée par un logiciel de transcription, et refai
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/img/ouverture.webp" alt="Introduction : Barbe-Bulle à la proue de son navire, avec le sous-titre « En l'an 2026, le plus grand pirate du monde s'appelait Barbe-Bulle. »"><br>L'introduction raconte la légende de Barbe-Bulle, voix comprise.</td>
+    <td width="50%"><img src="docs/img/ouverture.webp" alt="Introduction : Barbe-Bulle à la proue de son navire, avec le sous-titre « Il était une fois, sur la vieille Terre, un pirate que tout le monde appelait Barbe-Bulle. »"><br>L'introduction raconte la légende de Barbe-Bulle, voix comprise.</td>
     <td width="50%"><img src="docs/img/karaoke.webp" alt="Générique de fin avec les paroles en karaoké : Oh hé ! Orbite et Châtiment !"><br>Le générique de fin se chante. Le micro n'est pas fourni.</td>
   </tr>
 </table>
@@ -149,6 +150,8 @@ Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la sc
 | [`game/`](game) | Le jeu complet et autonome. C'est ce dossier qui est mis en ligne. |
 | [`game/js/engine.js`](game/js/engine.js) | Le moteur : salles, déplacements, dialogues, actions. |
 | `game/js/acte*.js` | L'histoire, acte par acte. |
+| [`game/js/lieux.js`](game/js/lieux.js) | L'emprise au sol des meubles et des gens : on les contourne, on ne les traverse pas. |
+| [`game/js/etats.js`](game/js/etats.js), `game/assets/et_*.webp` | Ce qui change dans un décor : objet pris, porte ouverte, télé allumée, navette à quai. |
 | [`game/js/audio.js`](game/js/audio.js) | Lecteur de musique avec boucles calées sur la mesure, bruitages, voix. |
 | `game/assets/voix/` | Une réplique par fichier. |
 | [`game/js/film.js`](game/js/film.js) | Joue les animations filmées : marche, gestes, parole, décors. |
@@ -163,6 +166,8 @@ Les tests jouent vraiment au jeu :
 
 ```sh
 node tests/solution.js 1 c      # une partie complète, du câble à l'épilogue
+node tests/chemins.js 0 1       # aucun trajet ne traverse un meuble, et on peut atteindre chaque objet
+node tests/etats.js             # chaque objet pris disparaît, chaque porte a son image ouverte
 node tests/fuzz.js              # toutes les actions et tous les objets, partout
 node tests/monkey.js 7          # un joueur qui clique au hasard jusqu'à la fin
 node tests/ui.js captures b     # l'interface dans un vrai navigateur (Edge)
@@ -191,7 +196,10 @@ Les animations viennent de vidéos. Chaque prise réunit jusqu'à quatre personn
 python art/tools/film_planches.py DOSSIER V2 V3                  # personnages : attente et parole
 python art/tools/film_heros.py DOSSIER marche parole gestes manies vol
 python art/tools/film_videos.py DOSSIER                          # décors, illustrations, titre et carte
+python art/tools/film_navette.py                                  # la navette : arrivée, freinage, ouverture de la porte
 ```
+
+Les portes ouvertes et les places vides sont redessinées en gros plan par un générateur d'images. `python art/tools/etats.py` les recale sur le décor et n'en garde que ce qui a changé.
 
 La marche de profil du héros est dessinée image par image, pour qu'il garde sa taille et que ses pieds ne glissent pas. Un script calcule 24 poses à partir du héros debout, un générateur d'images redessine les membres avec la consigne [`film_marche.txt`](art/tools/film_marche.txt), et le script assemble la planche :
 
