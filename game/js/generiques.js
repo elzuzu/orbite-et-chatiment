@@ -76,7 +76,7 @@ async function recit() {
   }
   await finPlan(); REC = null;
 }
-async function finPlan() { G.passY = 0; G.skip = false; await fade(1, 500); G.plan = null; UI.show(true); }
+async function finPlan() { G.passY = 0; G.skip = false; await fade(1, 500); G.plan = null; vieReprise(); UI.show(true); }
 
 const PAROLES = [
   [18.5, 21.3, 'J\'livrais des sushis dans l\'espace,'], [21.5, 23.7, 'Un drone est venu prendre ma place,'], [24.6, 27.3, 'Me v\'là pendu, tout seul dans l\'noir,'], [27.4, 29.8, 'Au bout d\'un câble, un vendredi soir !'],
