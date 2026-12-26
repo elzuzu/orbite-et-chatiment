@@ -67,9 +67,9 @@ Pas de barre de verbes. Survolez quelque chose, et Gontran pense tout haut ce qu
 
 ![Quatre lieux animés : l'écran titre, le bar du Trou noir, l'entrée du camping et le Village de la File](docs/img/vivant.webp)
 
-Les personnages clignent des yeux, se balancent, tournent la tête, et Gontran s'ennuie si on le laisse planté là. Dans les décors, les lampes oscillent, les rideaux ondulent, le feu crépite, les étoiles scintillent et un vaisseau passe parfois au loin. Les illustrations bougent aussi, l'écran titre compris.
+Tout est animé comme un dessin animé : Gontran marche, attrape, sursaute et parle avec les mains. Si on le laisse planté là, il bâille, se gratte la tête, remonte son sac ou regarde l'heure. Les 47 planches de personnages ont chacune leur façon d'attendre et de parler. Les 37 décors, les 15 illustrations, la carte et l'écran titre sont des boucles vidéo.
 
-Les images restent fixes : tout est déformé et éclairé en direct par le code. Cela se désactive dans les options, et le jeu s'en passe de lui-même si la machine peine.
+Les animations se chargent en cours de route : l'image fixe attend à leur place. Elles se désactivent dans les options, et le jeu s'en passe de lui-même si la machine peine.
 
 ## Les voix
 
@@ -151,8 +151,9 @@ Du JavaScript sans bibliothèque ni étape de compilation : un canvas pour la sc
 | `game/js/acte*.js` | L'histoire, acte par acte. |
 | [`game/js/audio.js`](game/js/audio.js) | Lecteur de musique avec boucles calées sur la mesure, bruitages, voix. |
 | `game/assets/voix/` | Une réplique par fichier. |
-| [`game/js/vie.js`](game/js/vie.js) | Les animations : paupières, postures, balancements, feux, lueurs. |
-| [`game/js/decors.js`](game/js/decors.js) | Ce qui bouge dans chaque image, zone par zone. |
+| [`game/js/film.js`](game/js/film.js) | Joue les animations filmées : marche, gestes, parole, décors. |
+| `game/assets/anim/`, `game/assets/video/` | Planches animées des personnages, boucles vidéo des décors. |
+| [`game/js/vie.js`](game/js/vie.js), [`game/js/decors.js`](game/js/decors.js) | Le secours, sans vidéo : images fixes déformées et éclairées par le code. |
 | [`game/js/generiques.js`](game/js/generiques.js) | Récit d'ouverture, titre et karaoké de fin. |
 | [`game/js/interface.js`](game/js/interface.js) | Pensées au curseur, sac, panneaux, clavier, manette. |
 | [`tests/`](tests) | Les joueurs automatiques. |
@@ -168,6 +169,7 @@ node tests/ui.js captures b     # l'interface dans un vrai navigateur (Edge)
 node tests/musique.js captures boucles   # les raccords de boucle, au centième près
 node tests/recit.js captures             # l'introduction : images, voix, musique, touche Échap
 node tests/voix.js              # les voix : lecture, enchaînement, secours
+node tests/perf.js              # le temps de rendu de chaque pièce, sans carte graphique
 ```
 
 Le site est la branche `gh-pages`, copie de `game/`. Pour la mettre à jour : `git subtree push --prefix game origin gh-pages`.
@@ -182,12 +184,21 @@ python art/tools/voix_dire.py DOSSIER DOSSIER/repliques.json     # les fait parl
 python art/tools/voix_monter.py DOSSIER DOSSIER/repliques.json   # effets, niveau, fichiers du jeu
 ```
 
-Les images brutes (175 Mo) ne sont pas dans le dépôt : `art/tools/build.py` en a besoin pour refabriquer `game/assets`, mais pas le jeu.
+Les animations viennent de vidéos. Chaque prise réunit jusqu'à quatre personnages sur un fond uni, et part de l'image du jeu pour y revenir : la boucle est propre. Les outils détourent les images, choisissent la meilleure boucle et rangent le tout en planches :
+
+```sh
+python art/tools/film_planches.py DOSSIER V2 V3                  # personnages : attente et parole
+python art/tools/film_heros.py DOSSIER marche parole gestes manies vol
+python art/tools/film_videos.py DOSSIER                          # décors, illustrations, titre et carte
+```
+
+Les images brutes (175 Mo) et les vidéos d'origine (495 Mo) ne sont pas dans le dépôt : les outils en ont besoin pour refabriquer `game/assets`, mais pas le jeu.
 
 ## D'où ça vient
 
 - **Scénario, dialogues et code** : écrits pour ce projet avec Claude Code.
 - **Décors, personnages et objets** : images générées par IA, puis détourées et retouchées par script. Quelques personnages et icônes sont dessinés en vectoriel.
+- **Animations** : vidéos générées avec Kling 4.5 à partir des images du jeu, puis détourées et mises en boucle par script.
 - **Musique** : générée avec Suno. Le thème part d'une mélodie composée pour le jeu ; la chanson de fin a des paroles écrites pour lui.
 - **Voix** : inventées avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0), jouées par [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), dont le modèle est réservé à un usage non commercial (CC BY-NC), comme ce projet.
 - **Inspirations** : les aventures LucasArts, *Return to Monkey Island* pour les commandes, et l'humour des Nuls, des Inconnus et de *Saturday Night Live*. Ce projet n'est affilié à aucun d'eux et n'en reprend ni texte, ni image, ni musique.

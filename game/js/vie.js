@@ -1,6 +1,6 @@
 'use strict';
-/* Ce qui bouge tout seul : paupières et postures des personnages, objets des décors, illustrations.
-   Les images sont fixes : on les déforme par bandes, sans jamais laisser de trou, et on ajoute les lumières.
+/* Le secours des animations filmées (film.js) : tant qu'une vidéo ou une planche manque, l'image fixe bouge quand même.
+   Paupières et postures des personnages, objets des décors, illustrations. On déforme les images par bandes, sans jamais laisser de trou, et on ajoute les lumières.
    Yeux et étoiles : assets/yeux.js, fabriqué par art/tools/vie.py. Réglage : Options, « Décors et personnages animés ». */
 const OEIL = typeof YEUX !== 'undefined' ? YEUX : {}, ASTRES = typeof ETOILES !== 'undefined' ? ETOILES : {};
 let vieLente = false, vieGarde = true, vieMoy = 0, vieN = 0;
@@ -44,7 +44,7 @@ function fond(nom, filtre) {
   if (fonds.size > 3) { const [v] = fonds.keys(); c = fonds.get(v); fonds.delete(v); } else c = toile(W, H); c.x.filter = filtre || 'none'; c.x.clearRect(0, 0, W, H); c.x.drawImage(im, 0, 0, W, H); c.x.filter = 'none'; fonds.set(k, c); return c;
 }
 function decor(nom, filtre) {
-  const f = fond(nom, filtre); if (!f.x || !anim() || !(VIE[nom] || ASTRES[nom])) return f; if (!DEC) { DEC = toile(W, H); BRO = toile(W, H); } const c = DEC.x, t = G.time; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(f, 0, 0);
+  const f = fond(nom, filtre), film = filmDecor(nom, filtre, f); if (film) return film; if (!f.x || !anim() || !(VIE[nom] || ASTRES[nom])) return f; if (!DEC) { DEC = toile(W, H); BRO = toile(W, H); } const c = DEC.x, t = G.time; c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.drawImage(f, 0, 0);
   (VIE[nom] || []).forEach((z, i) => { let n = z[0], s = f; if (n.endsWith('+')) BRO.x.drawImage(DEC, 0, 0); if (/[+=]$/.test(n)) { n = n.slice(0, -1); s = BRO; } ZONES[n](c, s, t, i, ...z.slice(1)); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; });
   scintille(c, ASTRES[nom], t); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; return DEC;
 }

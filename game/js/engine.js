@@ -124,12 +124,12 @@ function tickHero(dt) {
   if (d <= v || d < 2) { h.x = w.x; h.y = w.y; h.walk = null; h.run = false; if (w.dir) h.dir = w.dir; else if (h.dir === 'b') h.dir = 'f'; w.r(true); return; }
   const vy = Math.abs(dy) > Math.abs(dx) * 1.3 ? .75 : 1; h.x += dx / d * v * vy; h.y += dy / d * v * vy;
   h.dir = Math.abs(dx) * 1.25 > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b');
-  h.phase += dt * (h.run ? 17 : 10.5); const st = Math.floor(h.phase / 4); if (st !== h.st) { h.st = st; sfx('step'); }
+  h.phase += dt * (h.run ? 17 : 10.5); const st = Math.floor(h.phase / 4.525); if (st !== h.st) { h.st = st; sfx('step'); }
 }
 function stopWalk() { const w = G.hero.walk; if (w) { G.hero.walk = null; G.hero.run = false; w.r(false); } }
 function drive(vx, vy, dt, run) { // déplacement direct : stick ou flèches
   const h = G.hero; if (!G.room || G.room.noHero || G.room.float) return; stopWalk(); const v = depthH(h.y) * 1.12 * dt * (run ? 1.9 : 1), [x, y] = clampPoly(G.room.walk, h.x + vx * v, h.y + vy * v * .75);
-  h.x = x; h.y = y; h.pose = null; h.dir = Math.abs(vx) * 1.25 > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : (vy > 0 ? 'f' : 'b'); h.phase += dt * (run ? 17 : 10.5); h.drive = G.time; const st = Math.floor(h.phase / 4); if (st !== h.st) { h.st = st; sfx('step'); }
+  h.x = x; h.y = y; h.pose = null; h.dir = Math.abs(vx) * 1.25 > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : (vy > 0 ? 'f' : 'b'); h.phase += dt * (run ? 17 : 10.5); h.drive = G.time; const st = Math.floor(h.phase / 4.525); if (st !== h.st) { h.st = st; sfx('step'); }
 }
 function faceTo(x) { const h = G.hero; if (Math.abs(x - h.x) > 30) h.dir = x > h.x ? 'r' : 'l'; }
 
@@ -139,7 +139,7 @@ async function fade(to, ms = 260) { if (G.fast || G.skip || HEADLESS) { G.fadeA 
 async function go(id, entry) {
   const r = ROOMS[id]; if (!r) throw new Error('piece inconnue ' + id);
   await fade(1); const from = G.s.room; G.tmpActors = {}; G.talk = null; G.quiz = null;
-  if (!HEADLESS) { UI.loading(true); await loadAll(roomImgs(r)); UI.loading(false); }
+  if (!HEADLESS) { UI.loading(true); await loadAll(roomImgs(r)); filmPiece(r); UI.loading(false); }
   G.s.last = from; G.s.room = id; G.room = r; if (r.act) G.s.act = r.act;
   let e = entry; if (!Array.isArray(e)) { const E = r.entry || {}; e = E[entry || from] || E.def || [960, 830, 'f']; }
   const h = G.hero; h.walk = null; h.pose = null; h.hidden = false; h.x = e[0]; h.y = e[1]; h.dir = e[2] || 'f'; G.cam = camTarget();
@@ -221,9 +221,9 @@ function autosave() { if (HEADLESS || G.fast || !G.s || !G.s.room || G.ended) re
 async function loadState(s) { G.ended = false; G.started = true; G.s = JSON.parse(JSON.stringify(s)); G.art = G.card = G.talk = null; UI.title(false); G.s.nv = G.s.nv || []; G.s.cq = G.s.cq || []; G.s.mode = G.s.mode || 'c'; UI.inv(); G.busy = true; UI.busy(true); G.skip = false; const [x, y, d] = [s.x, s.y, s.dir]; const seen = G.s.seen; seen['room:' + s.room] = 1; const en = ROOMS[s.room].enter; ROOMS[s.room].enter = null; try { await go(s.room, [x, y, d]); } finally { ROOMS[s.room].enter = en; } G.busy = false; UI.busy(false); }
 
 /* ---------- mise en scène ---------- */
-async function art(name, script) { if (!HEADLESS) { await fade(1); await loadAll([name]); } G.art = { name, t0: G.time }; UI.show(false); await fade(0); if (script) await D(script); await fade(1); G.art = null; UI.show(!(G.room && G.room.noUI)); await fade(0); }
+async function art(name, script) { if (!HEADLESS) { await fade(1); await loadAll([name]); cineDebut(name); } G.art = { name, t0: G.time }; UI.show(false); await fade(0); if (script) await D(script); await fade(1); G.art = null; UI.show(!(G.room && G.room.noUI)); await fade(0); }
 async function card(a, b, ms = 3400) { await fade(1); G.card = { a, b, t0: G.time }; UI.show(false); sfx('card'); await fade(0, 500); await waitSkippable(ms); await fade(1, 400); G.card = null; UI.show(true); }
-function appear(id, a) { a.id = id; a.isActor = true; G.tmpActors[id] = a; const c = CHARS[a.c]; if (c && c.img && !HEADLESS) return loadAll(sheetNames(aimg(a))); }
+function appear(id, a) { a.id = id; a.isActor = true; G.tmpActors[id] = a; const c = CHARS[a.c]; if (c && c.img && !HEADLESS) { filmCharge(aimg(a)); return loadAll(sheetNames(aimg(a))); } }
 function vanish(id) { delete G.tmpActors[id]; }
 function toast(t) { if (!HEADLESS) UI.toast(t); }
 
@@ -235,6 +235,7 @@ function actorRect(a) {
   const f = m[0], w = hh * f.w / f.h; return [a.x - w / 2, a.y - hh, w, hh];
 }
 function drawFrame(base, i, x, y, hRef, flip, o = {}) {
+  if (o.id && base.startsWith('npc_') && filmeActeur(base, i, x, y, hRef, flip, o)) return;
   const m = frames(base); if (!m) { cx.fillStyle = '#f0f'; cx.fillRect(x - hRef * .2, y - hRef, hRef * .4, hRef); return; }
   i = Math.min(i, m.length - 1); const f = m[i], im = img(base + '_' + i); if (!im.ok) return;
   const k = hRef / m[0].h, w = f.w * k, h = f.h * k; cx.save(); cx.translate(x, y); cx.scale((flip ? -1 : 1) * (o.sx || 1), o.sy || 1); if (o.rot) cx.rotate(o.rot);
@@ -249,14 +250,15 @@ function drawActor(a) {
   const ph = a.x * .01, br = Math.sin(G.time * 1.9 + ph) * .008 + (talking ? Math.sin(G.time * 17) * .008 : 0); let y = a.y, al = 1;
   if (a.holo || c.holo) { y += Math.sin(G.time * 1.4 + ph) * 9; al = .82 + Math.sin(G.time * 31) * .05 - (Math.random() < .02 ? .35 : 0); } else if (c.float) y += Math.sin(G.time * 1.6 + ph) * 12;
   else if (!a.noShadow && !a.behind) shadow(a.x, a.y - 4, hh * .26);
-  cx.globalAlpha = al; if ((a.holo || c.holo) && (a.glow !== false)) { cx.shadowColor = c.glow || '#5f8'; cx.shadowBlur = 38; }
-  drawFrame(base, i, a.x, y, hh, a.flip, { sy: 1 + br, sx: 1 - br * .6, id: a.id || a.c, parle: talking, traine: a.holo || c.holo }); cx.shadowBlur = 0; cx.globalAlpha = 1;
+  cx.globalAlpha = al; if ((a.holo || c.holo) && (a.glow !== false)) { if (filmActif(base, a)) { const g = c.glow || '#5f8', n = parseInt(g.slice(1), 16), k = g.length < 5 ? [n >> 8, n >> 4 & 15, n & 15].map(v => v * 17) : [n >> 16, n >> 8 & 255, n & 255]; cx.globalCompositeOperation = 'lighter'; halo(cx, a.x, y - hh * .55, hh * .62, k.join(','), .34 + .05 * Math.sin(G.time * 2.3)); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = al; } else { cx.shadowColor = c.glow || '#5f8'; cx.shadowBlur = 38; } }
+  drawFrame(base, i, a.x, y, hh, a.flip, { sy: 1 + br, sx: 1 - br * .6, id: a.id || a.c, parle: talking, traine: a.holo || c.holo, pose: a.frame != null }); cx.shadowBlur = 0; cx.globalAlpha = 1;
 }
 function drawHero() {
   const h = G.hero; if (h.hidden || G.room.noHero) return; const hh = depthH(h.y), talking = G.talk && G.talk.code === 'G'; const tf = talking ? talkFrame('G', G.talk.t0, 2) : 0;
   if (!G.room.noShadow) shadow(h.x, h.y - 3, hh * .28);
   const fl = h.dir === 'l', sc = n => hh * (HK[n] || 1); const br = { sy: 1 + Math.sin(G.time * 2) * .006, id: 'G', parle: talking }, e = ennui(h, talking || G.busy || h.walk || h.pose || G.choosing || G.time - (h.drive || -9) < .2 || G.room.float);
-  if (G.room.float) { const y = h.y + Math.sin(G.time * .9) * 16, r = Math.sin(G.time * .5) * .07; drawFrame('hero_float', talking ? (Math.floor(G.time * 6) % 2 ? 1 : 0) : h.pose === 'shock' ? 2 : 0, h.x, y, hh, false, { rot: r, id: 'G', parle: talking }); return; }
+  if (G.room.float) { const y = h.y + Math.sin(G.time * .9) * 16, r = Math.sin(G.time * .5) * .07; if (filme('hero', h.pose === 'shock' ? 'fc' : talking ? 'fp' : 'fr', h.x, y, hh, false, { id: 'G', rot: r })) return; drawFrame('hero_float', talking ? (Math.floor(G.time * 6) % 2 ? 1 : 0) : h.pose === 'shock' ? 2 : 0, h.x, y, hh, false, { rot: r, id: 'G', parle: talking }); return; }
+  if (filmeHeros(h, hh, talking)) return;
   if (h.walk || G.time - (h.drive || -9) < .09) { if (h.dir === 'l' || h.dir === 'r') return drawFrame('hero_walk', Math.floor(h.phase) % 8, h.x, h.y, sc('walk'), fl); const b = h.dir === 'b' ? 'hero_back' : 'hero_front'; const p = Math.floor(h.phase * .62) % 4; return drawFrame(b, p, h.x, h.y, sc(h.dir === 'b' ? 'back' : 'front'), false); }
   const P = { reach: 1, crouch: 2, shock: 3, shrug: 4 }; if (h.pose && h.pose in P) return drawFrame('hero_acts', P[h.pose], h.x, h.y, sc('acts'), fl && P[h.pose] < 3, br);
   if (e === 'shrug') return drawFrame('hero_acts', 4, h.x, h.y, sc('acts'), false, br); if (e) return drawFrame('hero_seed', 2, h.x, h.y, sc('seed'), e === 'l', br);

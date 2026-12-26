@@ -69,9 +69,9 @@ function planRecit() {
 }
 async function recit() {
   if (HEADLESS || G.fast) { for (const p of RECIT) await D(p.t); return; }
-  G.skip = false; music('titre'); await fade(1); UI.show(false); await loadAll([...RECIT.map(p => p.im).filter(Boolean), ...sheetNames('npc_bulle'), ...sheetNames('npc_chantal')]); const deb = G.time; REC = null; G.shake = 0; G.plan = planRecit;
+  G.skip = false; music('titre'); await fade(1); UI.show(false); await loadAll([...RECIT.map(p => p.im).filter(Boolean), ...sheetNames('npc_bulle'), ...sheetNames('npc_chantal')]); filmCharge('npc_bulle'); filmCharge('npc_chantal'); const deb = G.time; REC = null; G.shake = 0; G.plan = planRecit;
   for (const [i, p] of RECIT.entries()) {
-    if (G.skip) break; if (p.mus) music(p.mus); REC = { p, deb, t0: G.time, av: REC && { p: REC.p, t0: REC.t0 } }; if (p.choc) shake(p.choc); if (!i) await fade(0, 900); await wait(800); await D(p.t);
+    if (G.skip) break; if (p.mus) music(p.mus); cineDebut(p.im); if (RECIT[i + 1]) cine(RECIT[i + 1].im); REC = { p, deb, t0: G.time, av: REC && { p: REC.p, t0: REC.t0 } }; if (p.choc) shake(p.choc); if (!i) await fade(0, 900); await wait(800); await D(p.t);
     if (p.eclair && !G.skip) { REC.ec = G.time; sfx('laugh'); await wait(500); } await wait(p.im ? 450 : 900);
   }
   await finPlan(); REC = null;
@@ -91,6 +91,7 @@ const PAROLES = [
 /* un groupe par ligne : intitulé | lignes… */
 const CREDITS = `Scénario, dialogues et code|une IA qui avait absolument raison
 Décors et personnages|une autre IA, qui sait compter jusqu'à cinq doigts
+Animation|Kling, payé à la seconde|Le héros marche mieux que son auteur
 Musique|Suno, sur une mélodie de la première IA
 Voix|cinquante-neuf comédiens qui n'existent pas|VoxCPM2 pour les inventer, OmniVoice pour les faire parler|Aucun n'a demandé de cachet
 Bruitages|des mathématiques, en direct
