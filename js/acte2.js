@@ -47,6 +47,7 @@ Solène a dit : quatre associés, quatre quarts de QR code. On les trouve, on tr
 PQ: Et le spectre meurtrier qui a votre historique de navigation ?
 On va surtout l'éviter.
 N: Le tableau de bord affiche la carte de la galaxie. La porte de droite mène dehors.`); },
+  props: { lune: { img: 'it_aimant', x: 1187, y: 424, w: 46, z: 300, if: () => !F.aimant } },
   hs: {
     carte: { n: 'carte de la galaxie', r: [360, 370, 210, 200], at: [780, 860, 'l'], dv: 'use', look: "La carte holographique. Elle recalcule l'itinéraire même quand on est garé.", use: async () => { if (F.qrscan) return g("On a déjà une destination. Et une mauvaise impression."); if (!F.peageOk) { if (G.s.seen['room:peage']) return D(`PQ: Capitaine, la barrière du péage est toujours baissée. Et elle est plus solide que nous.`); return D(`PQ: Capitaine, il y a un péage. Sur la Voie Lactée. Barrière baissée.
 Un péage ? Dans l'ESPACE ?
@@ -55,7 +56,7 @@ PQ: Concession privée jusqu'à la mort du soleil. Il faut sortir négocier. C'e
     des: { n: 'dés en peluche', r: [485, 320, 70, 65], look: "Des dés en peluche. Aérodynamisme : zéro. Prestige : douze." },
     sapin: { n: 'sapin désodorisant', r: [180, 325, 60, 85], look: "Un sapin désodorisant « Fraîcheur de Nouvelle Voiture ». Il a abandonné vers 2511." },
     gants: { n: 'boîte à gants', r: [560, 490, 145, 110], at: [780, 860, 'l'], look: ["Dedans : un constat amiable, une carte routière de la Creuse, et aucun gant. Personne n'a jamais mis de gants là-dedans. Jamais.", "Le constat est déjà rempli. À la date de demain. Je préfère ne pas savoir."] },
-    frigo: { n: 'frigo', r: [1105, 370, 175, 370], at: [1190, 850, 'b'], look: () => g(F.aimant ? "Un frigo rempli de bocaux de graisse. C'est à la fois notre carburant et notre dîner." : "Un frigo couvert d'aimants. Il y en a un gros, en forme de lune : « Souvenir de Groenlune ». Il fait dévier ma montre."), take: async () => { if (F.aimant) return g("Les autres sont décoratifs. Comme moi en réunion."); F.aimant = 1; G.hero.pose = 'reach'; await wait(400); give('aimant'); await g("Je prends le gros aimant. Ma braguette est attirée, c'est gênant."); }, open: "Un demi-citron ! Il m'a suivi ! COMMENT ?" },
+    frigo: { n: 'frigo', r: [1105, 370, 175, 370], at: [1190, 850, 'b'], look: () => g(F.aimant ? "Dans le frigo : un demi-citron. Le même que chez moi. Il m'a suivi." : "Un frigo couvert d'aimants. Il y en a un gros, en forme de lune : « Souvenir de Groenlune ». Il fait dévier ma montre."), take: async () => { if (F.aimant) return g("Les autres sont décoratifs. Comme moi en réunion."); F.aimant = 1; G.hero.pose = 'reach'; await wait(400); give('aimant'); await g("Je prends le gros aimant. Ma braguette est attirée, c'est gênant."); }, open: "Un demi-citron ! Il m'a suivi ! COMMENT ?" },
     cafe: { n: 'machine à café', r: [1365, 440, 110, 120], at: [1480, 850, 'b'], look: "La machine à café. La seule pièce du vaisseau qui a passé le contrôle technique.", use: "Je me fais un café. Le vaisseau perd 12 % de puissance. Ça valait le coup." },
     bouton: { n: 'gros bouton rouge', r: [1815, 470, 90, 180], at: [1690, 880, 'r'], look: "« NE PAS APPUYER ». Donc je ne vais pas appuyer. Donc je ne pense plus qu'à ça.", use: ["Non. J'ai appris de mes erreurs. Enfin, d'une.", "N'insistez pas.", async () => { sfx('err'); await D(`*wait 400
 N: Bravo. Vous venez de souscrire une assurance pour téléphone.
@@ -73,8 +74,8 @@ PQ: …beaucoup contre un.` },
     enz: { c: 'ENZ', x: 1500, y: 862, look: "Enzo rédige son rapport de stage. Il en est au remerciement. Il ne remercie personne.", talk: () => tree('enz2', [
       { q: 'Tu notes quoi ?', a: `ENZ: « Jour 1. Le tuteur a déclenché l'apocalypse en cliquant sur "Accepter". Ambiance familiale. »` },
       { q: 'Tu as déjà fini un jeu vidéo, toi ?', a: `ENZ: Non, je regarde des gens qui regardent des gens les finir.
-ENZ: Mon daron fait la queue pour GTA VII. Il l'a héritée de son daron.` },
-      { q: 'C\'est quoi, « for sure » ?', a: `ENZ: Un truc des anciens. Un président l'a dit avec des lunettes de soleil, et ça a été la dernière fois que tout le monde a ri de la même chose.` },
+ENZ: Mon daron fait la queue pour le Sept. Il l'a héritée de son daron.` },
+      { q: 'C\'est quoi, « for sure » ?', a: `ENZ: Un mot des anciens. On sait pas le traduire. Ils l'ont répété quatre cents millions de fois en une semaine, et puis plus jamais. La prof pense que c'était une prière.` },
       { q: 'Tu fais quoi, avec ta moustache ?', a: `ENZ: J'ai un abonnement à un journal, un avis sur les éoliennes et mal au genou. C'est trop réaliste.` },
       { q: 'Continue comme ça.', end: 1, a: `ENZ: J'ai rien fait.
 C'est exactement ce que je veux dire.` }]) },
@@ -128,6 +129,7 @@ MIR: …
 MIR: C'est une opération péage gratuit ?
 Euh… oui ? OUI ! C'est une opération péage gratuit !
 MIR: AH ! Ça faisait LONGTEMPS ! Je lève, camarade !
+*set peageOk
 *sfx tada
 CRI: (klaxons) OUAIIIIS ! LIBERTÉÉÉ !
 MIR: J'adore quand c'est politique. D'habitude, les gens me demandent juste le chemin des toilettes.`); F.peageOk = 1; }, photo: `MIR: Vous avez une tête à payer en plusieurs fois.`, bracelet: `MIR: Oh pardon, monsieur le Président ! Mais c'est 49,30 quand même.`, '*': `MIR: On prend pas ça. On prend l'appoint, ou on prend racine.` },
@@ -137,7 +139,7 @@ Mais il va nous TUER !
 MIR: Alors ce sera 49,30, et une couronne.` },
         { q: 'Vous acceptez quoi, comme paiement ?', a: `MIR: L'appoint, la carte AutoVie, ou un mouvement social.
 Un mouvement social ?
-MIR: Quand y a des gens en gilet, on lève. C'est la tradition. Ça date de l'Antiquité, 2018 je crois. C'est dans la convention.` },
+MIR: Quand y a des gens en gilet, on lève. C'est la tradition. On sait plus d'où ça vient. Mais une fois, y a très longtemps, paraît qu'on n'a pas levé. Et on se souvient encore du bruit.` },
         { q: 'Pourquoi payer pour une route déjà payée ?', do: async () => { await D(`MIR: …
 *wait 700
 MIR: Vous savez que vous êtes le premier à demander ? Attendez, j'appelle le siège.
@@ -312,14 +314,14 @@ N: Il court dans le couloir en pleurant de joie. On ne le reverra pas avant soix
       { q: 'Je vous laisse.', end: 1, a: `REG: NE PARTEZ PAS ! Ou alors partez en COURANT, je filme !` }]) } } });
 
 /* ===================== ASSEMBLÉE : HALL ===================== */
-R('asshall', { name: 'Salle des Quatre Colonnes', bg: 'bg_asshall', music: 'palais', act: 2, walk: [[200, 870], [430, 825], [760, 775], [1250, 768], [1600, 790], [1660, 884], [190, 884]], sc: [765, 330, 884, 430], fx: [['glow', 1130, 560, 260, 'rgba(255,210,110,1)'], ['dust', 22]], entry: { def: [260, 872, 'r'], asshemi: [340, 850, 'f'], assbureau: [1130, 780, 'f'], assbuvette: [1510, 795, 'f'] },
+R('asshall', { name: 'Salle des Quatre Colonnes', bg: 'bg_asshall', music: 'palais', act: 2, walk: [[200, 870], [430, 825], [760, 775], [1250, 768], [1600, 790], [1660, 884], [190, 884]], sc: [765, 330, 884, 430], fx: [['glow', 1130, 560, 260, 'rgba(255,210,110,1)'], ['dust', 22]], entry: { def: [260, 872, 'r'], asshemi: [340, 850, 'f'], assbureau: [1130, 825, 'f'], assbuvette: [1510, 795, 'f'] },
   first: `Le Palais-Bourbon-Nébuleuse. Marbre, dorures et seaux pour les fuites.
 CRI: (au loin) HOUUUU ! DÉMISSION ! C'est à qui, ce sandwich ?`,
   hs: {
     sas: { n: 'sas (vaisseau)', r: [0, 170, 130, 660], at: [230, 876, 'l'], exit: () => { sfx('door'); return 'cockpit'; }, look: "Derrière la colonne, le sas qui mène à mon vaisseau. Ils m'ont mis un sabot. Un sabot de cheval : le budget est serré." },
     hemi: { n: 'hémicycle', r: [180, 240, 310, 590], at: [340, 848, 'b'], exit: () => { sfx('door'); return 'asshemi'; }, look: "Les portes de l'hémicycle. C'est ici que bat le cœur de la démocratie. Il fait de l'arythmie." },
     statue: { n: 'statue de la République', r: [640, 310, 190, 460], look: "La République, casque de cosmonaute et sein à l'air. Prête à tout, équipée pour rien." },
-    doree: { n: 'bureau du Président', r: [1040, 370, 190, 370], at: [1130, 785, 'b'], look: "Une porte tellement dorée qu'elle paie l'impôt sur la fortune. Enfin, elle payait.", exit: async () => { if (!F.costumeOk) { await D(`HUI: Monsieur. On n'entre pas chez le Président en tenue de… livreur de sushis.
+    doree: { n: 'bureau du Président', r: [1040, 370, 190, 370], at: [1130, 825, 'b'], look: "Une porte tellement dorée qu'elle paie l'impôt sur la fortune. Enfin, elle payait.", exit: async () => { if (!F.costumeOk) { await D(`HUI: Monsieur. On n'entre pas chez le Président en tenue de… livreur de sushis.
 Je livre de tout.
 HUI: La tenue correcte est exigée. Costume. Cravate. Un regard de propriétaire.`); return null; } if (F.pm) { await D(`HUI: Le Président est en consultation avec lui-même. Il est d'accord, mais il hésite.`); return null; } sfx('door'); return 'assbureau'; }, on: { costume: () => ROOMS.asshall.actors.hui.on.costume() } },
     buv: { n: 'buvette', r: [1425, 450, 190, 290], at: [1510, 795, 'b'], exit: () => { sfx('door'); return 'assbuvette'; }, look: "La buvette des députés. Le seul endroit du palais où il y a toujours une majorité." },
@@ -337,7 +339,7 @@ HUI: Le Président reçoit justement des candidats. Entrez, je vous en prie. On 
       talk: () => tree('huissier', [
         { q: 'Je voudrais voir le Président.', a: `HUI: Il reçoit. Il cherche un Premier ministre. Tout le monde a refusé. Même la statue.
 HUI: Mais il faut un costume, monsieur. La fonction ne tient plus qu'à ça.` },
-        { q: 'Un Premier ministre tient combien de temps ?', a: `HUI: Jadis, des années. Puis des mois. En 2025, il y en eut un qui dura quatorze heures.
+        { q: 'Un Premier ministre tient combien de temps ?', a: `HUI: Jadis, des années. Puis des mois. Les chroniques en citent un qui dura quatorze heures. On crut longtemps à une faute de copiste.
 HUI: On l'a renommé le lendemain. Nous sommes un peuple de tradition.` },
         { q: 'Comment on adopte une loi, ici ?', a: `HUI: Il y a la méthode longue : on débat, on amende, on vote.
 Et l'autre ?
@@ -361,12 +363,12 @@ R('assbureau', { name: 'Bureau du Président', bg: 'bg_assbureau', music: 'palai
   fg: [{ z: 700, p: [[670, 675], [735, 600], [810, 600], [820, 640], [905, 632], [975, 640], [1015, 560], [1100, 560], [1095, 610], [1130, 590], [1135, 625], [1185, 600], [1230, 680], [1220, 860], [690, 860]] }], entry: { def: [1560, 850, 'l'] },
   first: `MIC: Entrez, entrez ! Bienvenue ! For sure !
 Pourquoi vous portez des lunettes de soleil ?
-MIC: Un petit vaisseau, dans l'œil. Mais en même temps, c'est très flatteur. J'ai gagné trois points chez les moins de vingt-cinq ans. Ils n'ont pas le droit de vote, mais en même temps ils n'ont pas le droit d'Instagram.`,
+MIC: Un petit vaisseau, dans l'œil. Mais en même temps, c'est très flatteur. J'ai gagné trois points chez les moins de vingt-cinq ans. Ils n'ont pas le droit de vote, mais en même temps, ils ne m'ont rien demandé.`,
   hs: {
     ram: { n: 'reliquaire', r: [190, 380, 240, 480], look: "Des barrettes de RAM, sur des coussins de velours, avec des bougies. À côté, le reste du patrimoine national a l'air d'une brocante.", use: `MIC: On ne touche pas ! C'est du 64 gigas ! Il y a un sous-marin nucléaire affecté à ce meuble !` },
     lunettes: { n: 'lunettes bleues (rechange)', r: [900, 625, 80, 45], look: "Une deuxième paire de lunettes bleues. Il doit y avoir une réserve stratégique." },
     tels: { n: 'téléphones', r: [720, 600, 100, 80], look: "Un téléphone jaune pour les crises, un rouge pour les fins du monde. Et un post-it : « Ne plus appeler Groenlune »." },
-    globe: { n: 'globe', r: [570, 490, 90, 220], look: "Un globe terrestre. Modèle de 2026. Il y a des ratures au feutre orange, signées « Crump »." },
+    globe: { n: 'globe', r: [570, 490, 90, 220], look: "Un globe de l'ancienne Terre. Une grande île glacée a été rebaptisée au feutre orange. Trois fois. Quelqu'un tenait beaucoup à cette famille." },
     cheminee: { n: 'cheminée', r: [1240, 520, 250, 220], look: "On y brûle les programmes, après chaque élection. Ça tient très chaud." },
     horloge: { n: 'horloge', r: [1300, 400, 90, 125], look: "Une horloge en or. Elle est à l'heure, mais elle s'excuse." },
     impr: { n: 'imprimante', r: [1460, 545, 130, 250], at: [1500, 855, 'b'], look: "Une imprimante. Le programme du gouvernement est en cours d'impression. Il sort des feuilles blanches.", use: () => ROOMS.assbureau.hs.impr.take(), take: async () => { if (has('feuille') || F.cv) return g("J'ai déjà une feuille blanche. Deux, ça ferait un livre-programme."); G.hero.pose = 'reach'; await wait(300); give('feuille'); await g("Une feuille parfaitement blanche. C'est beau, une promesse tenue."); } },
@@ -423,6 +425,7 @@ Bonjour. Je m'appelle Gontran Lagrange, comme le…
 DEP: C'EST UN SCANDALE ! QUEL POINT ?!
 Bon. J'avais préparé un discours, mais il y a un bouton.
 *wait 400
+*set pmPresse
 *sfx alarm
 *shake 18
 N: 49.3 ! Le budget est adopté SANS VOTE ! La foule hurle. Trois députés se réveillent. Un quatrième naît.
@@ -436,7 +439,7 @@ HUI: Il est en grève.`); give('cheque', 1); toast('+ motion de censure, + chèq
 }
 
 /* ===================== BUVETTE ===================== */
-R('assbuvette', { name: 'La buvette', bg: 'bg_assbuvette', music: 'bar', act: 2, walk: [[560, 860], [640, 790], [1230, 800], [1700, 860], [1700, 884], [540, 884]], sc: [780, 370, 884, 440], fx: [['steam', 1440, 420], ['glow', 930, 230, 330, 'rgba(120,255,150,1)'], ['dust', 16]], entry: { def: [1680, 870, 'l'] },
+R('assbuvette', { name: 'La buvette', bg: 'bg_assbuvette', music: 'bar', act: 2, sol: 1000, walk: [[560, 860], [640, 790], [1230, 800], [1700, 860], [1700, 884], [540, 884]], sc: [780, 370, 884, 440], fx: [['steam', 1440, 420], ['glow', 930, 230, 330, 'rgba(120,255,150,1)'], ['dust', 16]], entry: { def: [1680, 870, 'l'] },
   first: `La buvette de l'Assemblée. Homard à deux balles, café à cinquante centimes. J'ai trouvé où était passé le budget.`,
   hs: {
     buffet: { n: 'buffet', r: [0, 420, 610, 420], at: [590, 860, 'l'], look: ["Homards, champagne, fromages. Une affichette : « En ces temps d'effort collectif, merci de ne prendre que deux homards ».", "Le homard me regarde. Il a l'air au courant de tout."], take: "Je prends un homard. Il me présente une carte de parti. Je le repose." },

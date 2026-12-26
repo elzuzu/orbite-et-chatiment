@@ -34,7 +34,7 @@ PAT: C'est ce que disait mon père. Il est mort en double file.`); return null; 
     talk: () => tree('pat', [
       { q: 'Vous êtes le dernier ?', a: `PAT: Non, monsieur. Je suis LE dernier. Il y a eu d'autres derniers avant moi, mais ils sont devant.
 PAT: Un jour, quelqu'un sera derrière moi, et je serai l'avant-dernier. C'est ce qu'on appelle une carrière.` },
-      { q: 'Vous attendez quoi, au juste ?', a: `PAT: « Grand Vol d'Astronef VII ». Le sept ! Le six est sorti en 2026, mes ancêtres l'avaient tellement attendu qu'une fois sorti, ils ont continué à attendre. Par habitude.
+      { q: 'Vous attendez quoi, au juste ?', a: `PAT: « Grand Vol d'Astronef VII ». Le sept ! Mes ancêtres avaient tellement attendu le six qu'une fois sorti, ils ont continué à attendre. Par habitude.
 Il est bien, au moins ?
 PAT: Il y a une bande-annonce.` },
       { q: 'Je pourrais passer devant ?', a: `PAT: *inspire longuement*
@@ -45,7 +45,7 @@ PAT: Assez forte pour couvrir onze mille personnes qui soupirent.` },
       { q: 'Bon courage.', end: 1, a: `PAT: Merci. Je vous garde la place ? Non, je plaisante. JAMAIS.` }]) } } });
 
 /* ===================== LE VILLAGE ===================== */
-R('filevillage', { name: 'Village de la File', bg: 'bg_filevillage', music: 'file', act: 2, walk: [[560, 800], [860, 830], [1440, 850], [1500, 884], [600, 884]], sc: [790, 270, 884, 350], fx: [['snow'], ['ember', 352, 800], ['glow', 352, 760, 230, 'rgba(255,150,60,1)'], ['glow', 1048, 320, 190, 'rgba(210,140,255,1)']], entry: { def: [620, 860, 'r'], filetete: [1450, 866, 'l'] },
+R('filevillage', { name: 'Village de la File', bg: 'bg_filevillage', music: 'file', act: 2, walk: [[560, 800], [860, 830], [1440, 850], [1500, 884], [600, 884]], sc: [790, 270, 884, 350], fg: [[[834, 870], [852, 870], [852, 1040], [834, 1040]], rond(841, 868, 13, 13), rond(842, 882, 17, 8), rond(843, 1038, 40, 16), [[640, 985], [700, 962], [760, 930], [800, 895], [826, 885], [826, 900], [780, 935], [720, 975], [660, 1000], [640, 1003]], [[856, 886], [880, 893], [920, 918], [970, 932], [1040, 930], [1100, 918], [1140, 912], [1140, 932], [1100, 936], [1040, 948], [980, 950], [920, 938], [880, 915], [858, 900]], [[1145, 900], [1166, 900], [1166, 1080], [1145, 1080]], rond(1154, 903, 13, 13), rond(1155, 918, 19, 8), [[1170, 912], [1200, 917], [1280, 922], [1350, 908], [1420, 880], [1480, 850], [1494, 862], [1440, 895], [1370, 926], [1290, 942], [1200, 936], [1170, 929]], [[1498, 845], [1518, 845], [1518, 995], [1498, 995]], rond(1508, 836, 13, 13), rond(1508, 994, 38, 14)].map(p => ({ z: 990, p })), fx: [['snow'], ['ember', 352, 800], ['glow', 352, 760, 230, 'rgba(255,150,60,1)'], ['glow', 1048, 320, 190, 'rgba(210,140,255,1)']], entry: { def: [620, 860, 'r'], filetete: [1450, 866, 'l'] },
   first: `Ils ont construit un village. DANS la file. Avec une école, une église et sûrement un syndic.
 PER: Bienvenue, voyageur ! Il est sorti ?
 Qui ça ?

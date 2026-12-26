@@ -14,7 +14,7 @@ const G = {
 const EASY = () => G.s && G.s.mode === 't'; // mode Tranquille : énigmes raccourcies
 
 /* ---------- déclarations de contenu ---------- */
-function R(id, def) { def.id = id; def.hs = def.hs || {}; def.actors = def.actors || {}; def.props = def.props || {}; ROOMS[id] = def; if (!def.float) { const bas = w => w && w.map(q => q[1] >= 880 ? [q[0], SOL] : q), g0 = Object.getOwnPropertyDescriptor(def, 'walk'); if (g0) Object.defineProperty(def, 'walk', g0.get ? { get: () => bas(g0.get.call(def)) } : { value: bas(g0.value) }); } for (const k in def.hs) def.hs[k].id = k; for (const k in def.actors) { def.actors[k].id = k; def.actors[k].isActor = true; } for (const k in def.props) { def.props[k].id = k; def.props[k].isProp = true; } return def; }
+function R(id, def) { def.id = id; def.hs = def.hs || {}; def.actors = def.actors || {}; def.props = def.props || {}; ROOMS[id] = def; if (!def.float) { const bas = w => w && w.map(q => q[1] >= 880 && q[1] <= 890 ? [q[0], def.sol || SOL] : q), g0 = Object.getOwnPropertyDescriptor(def, 'walk'); if (g0) Object.defineProperty(def, 'walk', g0.get ? { get: () => bas(g0.get.call(def)) } : { value: bas(g0.value) }); } for (const k in def.hs) def.hs[k].id = k; for (const k in def.actors) { def.actors[k].id = k; def.actors[k].isActor = true; } for (const k in def.props) { def.props[k].id = k; def.props[k].isProp = true; } return def; }
 function I(id, n, def) { ITEMS[id] = Object.assign({ id, n }, typeof def === 'string' || Array.isArray(def) ? { look: def } : def); }
 function C(code, n, col, img, o) { CHARS[code] = Object.assign({ code, n, col, img, h: 1, pitch: 1 }, o || {}); }
 function X(a, b, fn) { COMBOS[a + '+' + b] = fn; COMBOS[b + '+' + a] = fn; }
@@ -109,32 +109,80 @@ async function tree(id, nodes, o = {}) {
 function inPoly(p, x, y) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, yi] = p[i], [xj, yj] = p[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
 function clampPoly(p, x, y) { if (!p || inPoly(p, x, y)) return [x, y]; let best = [x, y], bd = 1e12; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [ax, ay] = p[j], [bx, by] = p[i], dx = bx - ax, dy = by - ay; const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1))); const px = ax + t * dx, py = ay + t * dy, d = (px - x) ** 2 + (py - y) ** 2; if (d < bd) { bd = d; best = [px, py]; } } return best; }
 function depthH(y) { const s = G.room && G.room.sc || [700, 300, 880, 430]; const t = Math.max(-.3, Math.min(1.45, (y - s[0]) / (s[2] - s[0]))); return s[1] + (s[3] - s[1]) * t; }
-function walkTo(x, y, dir, force) {
-  const h = G.hero; if (G.room.noHero) return Promise.resolve(true);
-  if (!force) [x, y] = clampPoly(G.room.walk, x, y);
-  if (h.walk) { h.walk.r(false); h.walk = null; }
-  const d = Math.hypot(x - h.x, y - h.y);
-  if (G.fast || G.skip || d < 6) { h.x = x; h.y = y; if (dir) h.dir = dir; return Promise.resolve(true); }
-  return new Promise(r => { h.walk = { x, y, dir, r }; h.pose = null; });
+/* Ce qui barre la route : les meubles posés dans la zone de marche (OBS, dans lieux.js) et les pieds des personnages debout. */
+const OBS = {};
+function pied(a) {
+  const c = CHARS[a.c] || {}; if (Array.isArray(a.pied)) { const [x0, y0, x1, y1] = a.pied; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+  if (a.pied === 0 || a.z || a.behind || a.deco || a.holo || c.holo || c.float) return null;
+  const rx = Math.max(48, Math.min(105, actorRect(a)[2] * .36 + 18)), ry = 15, y = a.y - 2; return [[-1, -.4], [-.6, -1], [.6, -1], [1, -.4], [1, .4], [.6, 1], [-.6, 1], [-1, .4]].map(q => [a.x + q[0] * rx, y + q[1] * ry]);
 }
+function obstacles() {
+  const r = G.room, o = []; if (!r || r.noHero || r.float) return o; for (const q of [...(OBS[r.bg] || []), ...(r.obs || [])]) if (!q.si || q.si()) o.push(q.p || q);
+  for (const src of [r.actors, G.tmpActors]) for (const k in src) if (vis(src[k])) { const p = pied(src[k]); if (p) o.push(p); } return o;
+}
+const barre = (O, x, y) => O.some(p => inPoly(p, x, y));
+const dedans = (Z, x, y) => { if (inPoly(Z, x, y)) return true; const [a, b] = clampPoly(Z, x, y); return (a - x) ** 2 + (b - y) ** 2 < 4; };
+/* La zone de marche en damier : une case est libre si un pied peut s'y poser. Gardée en mémoire tant que rien ne change dans la pièce. */
+let damier = null;
+function grille() {
+  const Z = G.room.walk, O = obstacles(), cle = G.room.id + Z.join() + '|' + O.map(p => p.join()).join('|'); if (damier && damier.cle === cle) return damier;
+  const X = Z.map(q => q[0]), Y = Z.map(q => q[1]), x0 = Math.min(...X), y0 = Math.min(...Y), nx = Math.ceil((Math.max(...X) - x0) / 12) + 1, ny = Math.ceil((Math.max(...Y) - y0) / 5) + 1, dx = (Math.max(...X) - x0) / (nx - 1), dy = (Math.max(...Y) - y0) / (ny - 1 || 1), ok = new Uint8Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * dx, y = y0 + j * dy; if (dedans(Z, x, y) && !barre(O, x, y)) ok[j * nx + i] = 1; }
+  return damier = { cle, Z, O, x0, y0, nx, ny, dx, dy, ok, pt: k => [x0 + (k % nx) * dx, y0 + Math.floor(k / nx) * dy] };
+}
+const ECY = 1.33; // on avance moins vite en profondeur
+function caseProche(D, x, y, permis) { let b = -1, bd = 1e12; for (let k = 0; k < D.ok.length; k++) if (D.ok[k] && (!permis || permis[k])) { const q = D.pt(k), d = (q[0] - x) ** 2 + ((q[1] - y) * ECY) ** 2; if (d < bd) { bd = d; b = k; } } return b; }
+/* le point libre le plus proche de celui qu'on demande */
+function place(x, y) { const D = grille();[x, y] = clampPoly(D.Z, x, y); if (!barre(D.O, x, y)) return [x, y]; const k = caseProche(D, x, y); return k < 0 ? [x, y] : D.pt(k); }
+function vueLibre(D, a, b) { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6); for (let i = 1; i < n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; if (barre(D.O, x, y) || !dedans(D.Z, x, y)) return false; } return true; }
+/* le chemin le plus court qui contourne tout ; si le but est inaccessible, on s'arrête au plus près */
+function trajet(xa, ya, xb, yb) {
+  const D = grille(), but = place(xb, yb), dep = [xa, ya], coince = barre(D.O, xa, ya) || !dedans(D.Z, xa, ya); if (!coince && vueLibre(D, dep, but)) return [but];
+  const s = caseProche(D, xa, ya), t = caseProche(D, but[0], but[1]); if (s < 0 || t < 0) return [but];
+  const N = D.ok.length, g = new Float32Array(N).fill(1e9), de = new Int32Array(N).fill(-1), vu = new Uint8Array(N), T = D.pt(t), h = k => { const q = D.pt(k); return Math.hypot(q[0] - T[0], (q[1] - T[1]) * ECY); }, tas = [[h(s), s]]; g[s] = 0;
+  const pousse = e => { let i = tas.push(e) - 1; while (i) { const p = i - 1 >> 1; if (tas[p][0] <= e[0]) break; tas[i] = tas[p]; i = p; } tas[i] = e; };
+  const tire = () => { const r = tas[0], e = tas.pop(), n = tas.length; if (n) { let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && tas[c + 1][0] < tas[c][0]) c++; if (tas[c][0] >= e[0]) break; tas[i] = tas[c]; i = c; } tas[i] = e; } return r; };
+  while (tas.length) { const k = tire()[1]; if (vu[k]) continue; vu[k] = 1; if (k === t) break; const i = k % D.nx, j = Math.floor(k / D.nx); for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const a = i + u, b = j + v, m = b * D.nx + a; if (a < 0 || b < 0 || a >= D.nx || b >= D.ny || !D.ok[m] || vu[m]) continue; const c = g[k] + Math.hypot(u * D.dx, v * D.dy * ECY); if (c < g[m]) { g[m] = c; de[m] = k; pousse([c + h(m), m]); } } }
+  let f = t, fin = but; if (!vu[t]) { f = caseProche(D, but[0], but[1], vu); fin = D.pt(f); }
+  const L = [fin]; for (let k = f; k >= 0; k = de[k]) L.push(D.pt(k)); if (!coince) L.push(dep); L.reverse();
+  const out = coince ? [L[0]] : []; let i = 0; while (i < L.length - 1) { let j = L.length - 1; while (j > i + 1 && !vueLibre(D, L[i], L[j])) j--; out.push(L[j]); i = j; } return out;
+}
+function walkTo(x, y, dir, force) {
+  const h = G.hero; if (G.room.noHero) return Promise.resolve(true); const vite = G.fast || G.skip;
+  const L = force || G.room.float ? [force ? [x, y] : clampPoly(G.room.walk, x, y)] : vite ? [place(x, y)] : trajet(h.x, h.y, x, y), fin = L[L.length - 1];
+  if (h.walk) { h.walk.r(false); h.walk = null; }
+  if (vite || Math.hypot(fin[0] - h.x, fin[1] - h.y) < 6) { [h.x, h.y] = fin; if (dir) h.dir = dir; return Promise.resolve(true); }
+  return new Promise(r => { h.walk = { L, i: 0, x: L[0][0], y: L[0][1], dir, r }; h.pose = null; capDe(h, h.walk); });
+}
+/* de quel côté il regarde en marchant : un petit détour autour d'un meuble ne le fait pas pivoter */
+function capDe(h, w) { const dx = w.x - h.x, dy = w.y - h.y, cote = Math.abs(dx) * 1.25 > Math.abs(dy); if (cote) { if (Math.abs(dx) > 14 || !w.i) h.dir = dx > 0 ? 'r' : 'l'; } else if (w.L.length === 1 || Math.abs(dy) > 60) h.dir = dy > 0 ? 'f' : 'b'; }
 function tickHero(dt) {
-  const h = G.hero, w = h.walk; if (!w) return;
-  if (G.skip) { h.x = w.x; h.y = w.y; }
-  const dx = w.x - h.x, dy = w.y - h.y, d = Math.hypot(dx, dy), size = depthH(h.y), v = size * 1.12 * dt * (h.run ? 1.9 : 1);
-  if (d <= v || d < 2) { h.x = w.x; h.y = w.y; h.walk = null; h.run = false; if (w.dir) h.dir = w.dir; else if (h.dir === 'b') h.dir = 'f'; w.r(true); return; }
-  const vy = Math.abs(dy) > Math.abs(dx) * 1.3 ? .75 : 1; h.x += dx / d * v * vy; h.y += dy / d * v * vy;
-  h.dir = Math.abs(dx) * 1.25 > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b');
+  const h = G.hero, w = h.walk; if (!w) return; if (G.skip) { [h.x, h.y] = w.L[w.L.length - 1]; w.i = w.L.length - 1; w.x = h.x; w.y = h.y; }
+  let v = depthH(h.y) * 1.12 * dt * (h.run ? 1.9 : 1);
+  for (; ;) {
+    const dx = w.x - h.x, dy = w.y - h.y, d = Math.hypot(dx, dy), k = Math.abs(dy) > Math.abs(dx) * 1.3 ? .75 : 1;
+    if (d > v * k && d >= 2) { h.x += dx / d * v * k; h.y += dy / d * v * k; break; }
+    h.x = w.x; h.y = w.y; v = Math.max(0, v - d / k);
+    if (++w.i >= w.L.length) { h.walk = null; h.run = false; if (w.dir) h.dir = w.dir; else if (h.dir === 'b') h.dir = 'f'; w.r(true); return; }
+    [w.x, w.y] = w.L[w.i]; capDe(h, w);
+  }
   h.phase += dt * (h.run ? 17 : 10.5); const st = Math.floor(h.phase / 4.115); if (st !== h.st) { h.st = st; sfx('step'); }
 }
 function stopWalk() { const w = G.hero.walk; if (w) { G.hero.walk = null; G.hero.run = false; w.r(false); } }
+/* en direct, il glisse le long de ce qu'il touche */
+function glisse(x, y, vx, vy) {
+  const Z = G.room.walk, O = obstacles(), p = clampPoly(Z, x + vx, y + vy); if (!barre(O, ...p) || barre(O, x, y)) return p;
+  for (const a of [.35, -.35, .7, -.7, 1.05, -1.05, 1.3, -1.3]) { const c = Math.cos(a), s = Math.sin(a), q = clampPoly(Z, x + vx * c - vy * s, y + vx * s + vy * c); if (!barre(O, ...q)) return q; } return [x, y];
+}
 function drive(vx, vy, dt, run) { // déplacement direct : stick ou flèches
-  const h = G.hero; if (!G.room || G.room.noHero || G.room.float) return; stopWalk(); const v = depthH(h.y) * 1.12 * dt * (run ? 1.9 : 1), [x, y] = clampPoly(G.room.walk, h.x + vx * v, h.y + vy * v * .75);
-  h.x = x; h.y = y; h.pose = null; h.dir = Math.abs(vx) * 1.25 > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : (vy > 0 ? 'f' : 'b'); h.phase += dt * (run ? 17 : 10.5); h.drive = G.time; const st = Math.floor(h.phase / 4.115); if (st !== h.st) { h.st = st; sfx('step'); }
+  const h = G.hero; if (!G.room || G.room.noHero || G.room.float) return; stopWalk(); const v = depthH(h.y) * 1.12 * dt * (run ? 1.9 : 1), [x, y] = glisse(h.x, h.y, vx * v, vy * v * .75), bouge = Math.hypot(x - h.x, y - h.y) > v * .12;
+  h.x = x; h.y = y; h.pose = null; h.dir = Math.abs(vx) * 1.25 > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : (vy > 0 ? 'f' : 'b'); if (!bouge) return; // bloqué : il ne marche pas sur place
+  h.phase += dt * (run ? 17 : 10.5); h.drive = G.time; const st = Math.floor(h.phase / 4.115); if (st !== h.st) { h.st = st; sfx('step'); }
 }
 function faceTo(x) { const h = G.hero; if (Math.abs(x - h.x) > 30) h.dir = x > h.x ? 'r' : 'l'; }
 
 /* ---------- pièces ---------- */
-function roomImgs(r) { const n = r.bg ? [r.bg] : []; for (const k in r.actors) { const c = CHARS[r.actors[k].c]; if (c && c.img) n.push(...sheetNames(aimg(r.actors[k])), ...(r.actors[k].also || []).flatMap(sheetNames)); } for (const k in r.props) if (r.props[k].img) n.push(r.props[k].img); return n; }
+function roomImgs(r) { const n = r.bg ? [r.bg] : []; for (const k in r.actors) { const c = CHARS[r.actors[k].c]; if (c && c.img) n.push(...sheetNames(aimg(r.actors[k])), ...(r.actors[k].also || []).flatMap(sheetNames)); } for (const k in r.props) if (r.props[k].img) n.push(r.props[k].img); if (typeof etatsImgs !== 'undefined') n.push(...etatsImgs(r)); return n; }
 async function fade(to, ms = 260) { if (G.fast || G.skip || HEADLESS) { G.fadeA = to; return; } const a = G.fadeA, t0 = performance.now(); await new Promise(r => { (function f() { const t = Math.min(1, (performance.now() - t0) / ms); G.fadeA = a + (to - a) * t; t < 1 ? setTimeout(f, 14) : r(); })(); }); }
 async function go(id, entry) {
   const r = ROOMS[id]; if (!r) throw new Error('piece inconnue ' + id);
@@ -142,7 +190,7 @@ async function go(id, entry) {
   if (!HEADLESS) { UI.loading(true); await loadAll(roomImgs(r)); filmPiece(r); UI.loading(false); }
   G.s.last = from; G.s.room = id; G.room = r; if (r.act) G.s.act = r.act;
   let e = entry; if (!Array.isArray(e)) { const E = r.entry || {}; e = E[entry || from] || E.def || [960, 830, 'f']; }
-  const h = G.hero; h.walk = null; h.pose = null; h.hidden = false; h.x = e[0]; h.y = e[1]; h.dir = e[2] || 'f'; G.cam = camTarget();
+  const h = G.hero; h.walk = null; h.pose = null; h.hidden = false; [h.x, h.y] = r.noHero || r.float || !r.walk ? e : place(e[0], e[1]); h.dir = e[2] || 'f'; G.cam = camTarget(); if (typeof porteEntree !== 'undefined' && !HEADLESS) porteEntree(r, from);
   G.hover = null; UI.sentence(); if (r.music) music(r.music); fxInit(r); UI.show(!r.noUI);
   if (typeof poserCarte === 'function') poserCarte();
   await fade(0);
@@ -172,7 +220,7 @@ function actes(t) {
 function perform(verb, t, item, o) { if (G.busy) return Promise.resolve(); return G.cur = perform1(verb, t, item, o); }
 async function perform1(verb, t, item, o) {
   G.busy = true; G.skip = false; G.top = true; UI.busy(true); G.lastAct = [verb, t && t.id, item];
-  try { const at = o && o.vite && targetAt(t); if (at && !G.room.noHero) { stopWalk(); [G.hero.x, G.hero.y] = clampPoly(G.room.walk, at[0], at[1]); } await perform2(verb, t, item); } catch (e) { console.error(e); if (G.onError) G.onError(e); else toast('Erreur : ' + e.message); }
+  try { const at = o && o.vite && targetAt(t); if (at && !G.room.noHero) { stopWalk(); [G.hero.x, G.hero.y] = place(at[0], at[1]); } await perform2(verb, t, item); } catch (e) { console.error(e); if (G.onError) G.onError(e); else toast('Erreur : ' + e.message); }
   G.busy = false; G.approach = false; G.skip = false; G.hero.pose = null; UI.busy(false); UI.sentence(); autosave();
 }
 async function perform2(verb, t, item) {
@@ -180,15 +228,15 @@ async function perform2(verb, t, item) {
   if (!obj && !(verb === 'look' && !t.near)) { const at = targetAt(t); if (at) { G.approach = top; const ok = await walkTo(at[0], at[1], at[2]); G.approach = false; if (!ok) return; } } else if (!obj) { const r = rectOf(t); if (r) faceTo(r[0] + r[2] / 2); }
   if (item) {
     if (obj) { const c = COMBOS[item + '+' + t.id]; if (c) return run(c, key + item); return g(pick1(FAIL.combo)); }
-    const on = t.on || {}; if (on[item]) return run(on[item], key + item); if (on['*']) return run(on['*'], key + '*');
+    const on = t.on || {}; if (on[item]) { if (!obj) agite(t); return run(on[item], key + item); } if (on['*']) return run(on['*'], key + '*');
     if (t.isActor) return g(pick1(FAIL.giveActor).replace('%n', nameOf(t)));
     return g(pick1(FAIL.useWith));
   }
   if (top) { const k = cle(t, verb); G.s.seen[k] = (G.s.seen[k] || 0) + 1; }
-  if (t.exit && ['use', 'open', 'go'].includes(verb)) { const x = typeof t.exit === 'function' ? await t.exit() : t.exit; if (x) await go(x); return; }
+  if (t.exit && ['use', 'open', 'go'].includes(verb)) { const x = typeof t.exit === 'function' ? await t.exit() : t.exit; if (x) { await porteOuvre(t); await go(x); } return; }
   if (verb === 'go') return;
   const h = t[verb];
-  if (h != null) { await run(h, key); return; }
+  if (h != null) { const fin = obj ? null : geste(t, verb); try { await run(h, key); } finally { if (fin) fin(); } return; }
   if (t.isActor && FAIL[verb + 'Actor']) return g(pick1(FAIL[verb + 'Actor']));
   return g(pick1(FAIL[verb] || FAIL.use));
 }
@@ -299,10 +347,10 @@ function frame(ts) {
   if (!G.room) { cx.fillStyle = '#07051a'; cx.fillRect(0, 0, W, H); fadeDraw(); return; }
   tickHero(dt); G.cam += (camTarget() - G.cam) * Math.min(1, dt * 4);
   cx.save(); if (G.shake > .3) { cx.translate((Math.random() - .5) * G.shake * 2, (Math.random() - .5) * G.shake * 2); G.shake *= Math.pow(.03, dt); }
-  cx.translate(-G.cam, 0); const bg = decor(G.room.bg, G.room.filter); if (bg.ok) cx.drawImage(bg, 0, 0, roomW(), H); else { cx.fillStyle = '#223'; cx.fillRect(0, 0, W, H); }
-  if (G.room.glitch && Math.random() < .25 && bg.ok) for (let i = 0; i < 5; i++) { const y = Math.random() * H, h = 8 + Math.random() * 40; cx.drawImage(bg, 0, y / H * bg.height, bg.width, h / H * bg.height, (Math.random() - .5) * 120, y, W, h); }
-  const ent = []; for (const k in G.room.props) { const p = G.room.props[k]; if (vis(p) && p.img) ent.push([p.z || p.y, () => { const i = img(p.img), r = rectOf(p); if (i.ok) cx.drawImage(i, r[0], r[1], r[2], r[3]); }]); }
-  for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.y, drawHero]); for (const f of G.room.fg || []) if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); f.p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.clip(); cx.drawImage(bg, 0, 0, roomW(), H); cx.restore(); }]); ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
+  cx.translate(-G.cam, 0); const bg = decor(G.room.bg, G.room.filter); etatsAvance(dt); if (bg.ok) { cx.drawImage(bg, 0, 0, roomW(), H); etatsDessine(cx); } else { cx.fillStyle = '#223'; cx.fillRect(0, 0, W, H); }
+  if (G.room.glitch && Math.random() < .25 && bg.ok) for (let i = 0; i < 5; i++) { const y = Math.random() * H, h = 8 + Math.random() * 40; const q = cx.canvas, k = q.height / H; cx.drawImage(q, 0, y * k, q.width, h * k, G.cam + (Math.random() - .5) * 120, y, W, h); }
+  const ent = []; etatsDevant(ent); for (const k in G.room.props) { const p = G.room.props[k]; if (vis(p) && p.img) ent.push([p.z || p.y, () => { const i = img(p.img), r = rectOf(p); if (i.ok) cx.drawImage(i, r[0], r[1], r[2], r[3]); }]); }
+  for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.y, drawHero]); for (const f of G.room.fg || []) if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); f.p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.clip(); cx.drawImage(bg, 0, 0, roomW(), H); etatsDessine(cx); cx.restore(); }]); ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
   if (G.room.draw) G.room.draw(cx); drawFx(dt);
   if (G.quiz) drawCarte();
   if (G.showHS && !G.busy) { for (const t of targets()) { const r = rectOf(t); cx.font = 'bold 24px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = t.exit ? '#ffd24a' : '#7ff'; cx.beginPath(); cx.arc(r[0] + r[2] / 2, r[1] + r[3] / 2, 9, 0, 7); cx.fill(); txt(nameOf(t), r[0] + r[2] / 2, r[1] + r[3] / 2 - 18, t.exit ? '#ffd24a' : '#bff'); } }

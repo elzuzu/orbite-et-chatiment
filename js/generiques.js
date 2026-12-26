@@ -2,7 +2,7 @@
 /* Récit d'ouverture (raconté, illustré), titre (calé sur le final du thème) et générique de fin (karaoké). Échap ou Start : passer. */
 /* im : décor ; cam : zoom, x, y au début puis à la fin (-1 à gauche ou en haut, 1 à droite ou en bas) ; mus : musique à partir d'ici ; choc : secousse à l'arrivée du plan */
 const RECIT = [
-  { im: 'cs_barbe', mus: 'titre', cam: [1.42, -.75, -.7, 1.05, 0, 0], bulles: 1, t: `N: En l'an 2026, le plus grand pirate du monde s'appelait Barbe-Bulle.
+  { im: 'cs_barbe', mus: 'titre', cam: [1.42, -.75, -.7, 1.05, 0, 0], bulles: 1, t: `N: Il était une fois, sur la vieille Terre, un pirate que tout le monde appelait Barbe-Bulle.
 N: Il n'attaquait pas les navires. Il leur proposait d'investir.` },
   { im: 'cs_tresor', cam: [1.06, 0, 0, 1.36, .15, -.35], t: `N: Avec l'argent des autres, il s'offrit un trésor : la Grosse Barrette. Une mémoire si vive qu'elle contient le monde entier.
 N: Celui qui la possède peut tout réécrire. L'Histoire. La physique. Son CV.` },
@@ -13,7 +13,7 @@ N: On retrouva son chapeau. Jamais la Barrette.` },
 *sfx laugh
 *wait 700` },
   { im: 'bg_peage', cam: [1.3, .9, -.8, 1.05, -.4, .2], t: `N: Cinq cents ans passèrent. L'humanité conquit les étoiles, et y installa aussitôt un péage.
-N: De l'ancien monde, il ne restait qu'une sauvegarde : décembre 2026. On rebâtit tout d'après elle. Cela explique beaucoup de choses.` },
+N: De l'ancien monde, il ne restait qu'une sauvegarde : un seul mois de décembre. On rebâtit tout d'après elle. Cela explique beaucoup de choses.` },
   { im: 'bg_guichet', cam: [1.12, -.6, 0, 1.22, .3, -.1], qui: 'CHA', t: `N: Même les pirates durent se mettre en règle. Pour exercer, il faut un vaisseau, un équipage, un casier judiciaire et le Cerfa correspondant.
 CHA: Et une photo. Sans sourire.` },
   { im: 'cs_livreur', mus: 'station', cam: [1.4, -.8, -.1, 1.05, .1, 0], t: `N: Et puis il y a Gontran Lagrange. Livreur de sushis, quatorze abonnements, aucun plan.
@@ -28,7 +28,7 @@ G: « Tout accepter ». Voilà. …C'était quoi ?` },
   { t: `N: Trois jours plus tard…` },
 ];
 /* le thème démarre près de sa fin : une phrase, puis le titre sur le coup d'orchestre */
-const OUV = [[33.6, 'Toute ressemblance avec l\'année 2026', 'est entièrement de sa faute.'], [38.2]], OUVFIN = 46.2;
+const OUV = [[33.6, 'Toute ressemblance avec une année récente', 'est entièrement de sa faute.'], [38.2]], OUVFIN = 46.2;
 /* horloge : la musique si elle joue ; sinon, le temps qui passe depuis la dernière valeur connue */
 function horloge(nom, v = 0) { let n = performance.now(); return () => { const m = boTemps(nom), k = performance.now(); v = m != null ? m : document.hidden ? v : v + (k - n) / 1000; n = k; return v; }; }
 function cadre(im, k, dx, dy) { const s = Math.max(W / im.width, H / im.height) * k, w = im.width * s, h = im.height * s; cx.drawImage(im, (W - w) / 2 + dx * (w - W) / 2, (H - h) / 2 + dy * (h - H) / 2, w, h); }

@@ -48,6 +48,11 @@ Et en direct de l'espace, c'est VENDREDI SOIR !`);
 ITEMS.tel.use = async () => { if (G.s.room === 'vide' && !F.prolog) return appelProlog(); if (G.s.room === 'vide' && F.acte3fin) return appelFin(); G.busy = false; if (UI.hintMenu) UI.hintMenu(); G.busy = true; };
 
 /* ===================== APPARTEMENT ===================== */
+/* la télé de la capsule : info, la même une heure plus tard, mire, éteinte */
+async function zappe() {
+  const s = [1, 4, 3, 0], n = F.tele = s[(s.indexOf(F.tele || 0) + 1) % 4]; sfx('click'); await wait(n ? 500 : 250);
+  await g({ 1: "BFMétéorite : « ALERTE INFO, IL SE PASSE PEUT-ÊTRE QUELQUE CHOSE. » En boucle depuis 2519.", 4: "BFMétéorite+1. La même panique, avec une heure de retard. C'est reposant.", 3: "La mire. Le seul programme qui ne me demande pas mon avis.", 0: "J'éteins. Elle a l'air vexée." }[n]);
+}
 R('appart', { name: 'Ma capsule', bg: 'bg_appart', music: 'station', act: 1, walk: [[620, 868], [1290, 850], [1560, 860], [1700, 884], [480, 884]], sc: [850, 490, 884, 520], fx: [['dust', 18]], entry: { def: [1600, 876, 'l'], reveil: [820, 872, 'f'] },
   first: `G: Bâââh. Quelle heure il est ?
 N: Il est l'heure de payer le loyer.
@@ -64,8 +69,8 @@ N: Le voisin du dessus : « ET MOI JE VEUX DORMIR ! »`,
     evier: { n: 'évier', r: [800,530,330,130], look: () => g(F.eponge ? "La vaisselle date d'une époque où j'avais des invités. En 2525, donc. Une fois." : "Une montagne de vaisselle. Au sommet, comme un drapeau : une éponge jaune."), take: async () => { if (F.eponge) return g("Je laisse la vaisselle au prochain locataire. C'est une tradition."); F.eponge = 1; G.hero.pose = 'reach'; await wait(400); give('eponge'); await g("Je prends l'éponge. Elle a résisté un peu. Elle a grogné, je crois."); }, use: "La dernière fois que j'ai fait couler l'eau, le compteur a lancé une cagnotte." },
     hublot: { n: 'hublot', r: [860,290,270,250], look: ["« Vue dégagée », disait l'annonce. C'est un mur. Un mur en briques. Dans l'espace. Quelqu'un a payé pour livrer des briques dans l'espace.", "Le mur n'a pas bougé. Au moins un truc stable dans ma vie."] },
     frigo: { n: 'mini-frigo', r: [985,665,145,170], look: ["Dedans : un demi-citron et une moutarde de l'autre millénaire. Je m'en sers surtout pour m'éclairer.", "Le citron a commencé une carrière de penicilline."], open: "J'ouvre, je regarde, je referme. Dans dix minutes je reviendrai vérifier si un repas est apparu." },
-    jeux: { n: 'étagère de jeux', r: [1175,290,180,220], look: ["Toutes mes boîtes de jeux. Aucune ne contient de disque. Vers 2026, les gens ont accepté de payer 80 balles une boîte vide. Les historiens appellent ça « le Grand Consentement ».", "J'ai précommandé GTA VII à ma naissance. Je suis 812 millionième dans la file."] },
-    telev: { n: 'vieille télé', r: [1360,240,170,170], look: () => g(F.telec ? "Sans télécommande, c'est juste un aquarium à mensonges." : "Ma télé à tube. La télécommande est posée dessus. Elle capte trois chaînes : BFMétéorite, BFMétéorite+1, et la mire."), take: async () => { if (F.telec) return g("La télé pèse quarante kilos et un procès."); F.telec = 1; G.hero.pose = 'reach'; await wait(400); give('telecommande'); await g("La télécommande universelle. À moi, l'univers !"); }, use: "BFMétéorite : « ALERTE INFO, IL SE PASSE PEUT-ÊTRE QUELQUE CHOSE. » En boucle depuis 2519." },
+    jeux: { n: 'étagère de jeux', r: [1175,290,180,220], look: ["Toutes mes boîtes de jeux. Aucune ne contient de disque. Les anciens payaient déjà très cher des boîtes vides. Les archéologues penchent pour des offrandes.", "J'ai précommandé le prochain à ma naissance. Je suis 812 millionième dans la file."] },
+    telev: { n: 'vieille télé', r: [1360,240,170,170], look: () => g(F.telec ? "Sans télécommande, c'est juste un aquarium à mensonges." : "Ma télé à tube. La télécommande est posée dessus. Elle capte trois chaînes : BFMétéorite, BFMétéorite+1, et la mire."), take: async () => { if (F.telec) return g("La télé pèse quarante kilos et un procès."); F.telec = 1; G.hero.pose = 'reach'; await wait(400); give('telecommande'); await g("La télécommande universelle. À moi, l'univers !"); }, use: () => zappe(), on: { telecommande: () => zappe() } },
     photo: { n: 'bande de photos', r: [1530,475,55,135], if: () => !F.photo, look: "Une bande de Photomaton. Moi, quatre fois, sans sourire. J'avais mis une pièce pour être beau, elle n'a pas été rendue.", take: async () => { F.photo = 1; give('photo'); await g("Je prends une photo d'identité. Pour les papiers, ou pour la pierre tombale."); } },
     chaise: { n: 'chaise de gamer', r: [1300,520,220,360], look: "Ma chaise de gamer. Le scotch la tient, et elle me tient. C'est un couple solide." },
     lettre: { n: 'lettre de France Travail', r: [1028,668,90,60], pri: .5, look: [`« Cher Monsieur LAGRANGE, votre conseiller a trouvé un poste correspondant à votre profil : PIRATE (CDD, 35 h, panier-repas). »
@@ -78,9 +83,9 @@ C'est un signe du destin ! Enfin, un signe de l'administration. C'est plus lent,
 R('quai', { name: 'Quai de la station', bg: 'bg_quai', music: 'station', act: 1, walk: [[640, 790], [1290, 800], [1560, 700], [1640, 700], [1760, 880], [430, 880]], sc: [700, 270, 880, 400], fx: [['flick', 830, 160, 300, 'rgba(255,190,90,1)'], ['glow', 1715, 200, 260, 'rgba(255,80,140,1)'], ['dust', 16]],
   entry: { def: [900, 850, 'f'], appart: [640, 840, 'r'], hall: [1400, 850, 'l'], toilettes: [1590, 720, 'f'], musee: [1640, 760, 'l'] },
   first: `Châtelet-Les-Astres. Le plus grand nœud de correspondances de la galaxie. Personne n'en est jamais ressorti par la bonne sortie.
-On raconte qu'un touriste de 2019 cherche encore le RER B.`,
+On raconte qu'un touriste y cherche encore « le RER B ». Plus personne ne sait ce que c'était. Lui non plus.`,
   hs: {
-    escalator: { n: 'escalator', r: [110, 230, 480, 480], exit: () => { sfx('step'); return 'appart'; }, look: ["Escalator en panne depuis 2019. Une affichette dit : « Nous faisons notre maximum ». Je trouve ça très triste, comme maximum.", "Techniquement, un escalator en panne, c'est un escalier. Mais il a fallu trois commissions pour l'admettre."] },
+    escalator: { n: 'escalator', r: [110, 230, 480, 480], exit: () => { sfx('step'); return 'appart'; }, look: ["Escalator en panne depuis sept ans. L'affichette, « Nous faisons notre maximum », est bien plus ancienne que l'escalator. On se la transmet, de panne en panne.", "Techniquement, un escalator en panne, c'est un escalier. Mais il a fallu trois commissions pour l'admettre."] },
     cone: { n: 'cônes', r: [130, 740, 120, 150], look: "Des cônes de chantier. Le symbole universel de « on commence, mais on ne finit pas »." },
     panneau: { n: 'panneau', r: [725, 300, 390, 120], look: "« CHÂTELET-LES-ASTRES ». En dessous, quelqu'un a gravé : « Ici, j'ai perdu ma jeunesse et ma carte Navigo »." },
     affiche: { n: 'affiche déchirée', r: [720, 480, 90, 120], look: ["Une vieille affiche de cinéma : « AVENGEURS : RETRAITE JOUR ». L'histoire de douze super-héros qui attendent leur trimestre manquant.", "Dessous, il y a « DUNE, QUATORZIÈME PARTIE : ENCORE DU SABLE »."] },
@@ -88,9 +93,9 @@ On raconte qu'un touriste de 2019 cherche encore le RER B.`,
     distrib: { n: 'distributeur', r: [1020, 390, 240, 420], look: ["Un distributeur. Sandwich triangle, 14 balles. Le triangle est en supplément.", "Il y a un twist au chocolat coincé en E7 depuis plus longtemps que la Ve République."], use: "Il refuse mes pièces, ma carte et mon regard.", push: "Je le secoue. Une lumière s'allume : « Votre comportement a été signalé au twist. »" },
     tourniquet: { n: 'tourniquet (hall)', r: [1330, 440, 220, 340], at: [1420, 850, 'r'], exit: () => { sfx('bip'); return 'hall'; }, look: "Le tourniquet qui mène au grand hall. Il faut un ticket. Ou des genoux souples." },
     toil: { n: 'porte des toilettes', r: [1545, 490, 80, 120], at: [1590, 710, 'b'], pri: .5, exit: () => { sfx('door'); return 'toilettes'; }, look: "Les toilettes publiques. On les trouve à l'oreille." },
-    train: { n: 'navette (ligne 1)', r: [1640, 440, 280, 430], at: [1700, 830, 'r'], look: "La navette de la ligne 1 : Louvre-Orbital, sans arrêt. La ligne 13, elle, a fait sécession en 2031.", exit: async () => { if (F.casier) { await D(`CTR: Accès au Louvre-Orbital INTERDIT aux personnes condamnées pour vol au Louvre-Orbital.
+    train: { n: 'navette (ligne 1)', r: [1640, 440, 280, 430], at: [1700, 830, 'r'], look: "La navette de la ligne 1 : Louvre-Orbital, sans arrêt. La ligne 13, elle, a fait sécession. On attend toujours qu'elle arrive pour le lui reprocher.", exit: async () => { if (F.casier) { await D(`CTR: Accès au Louvre-Orbital INTERDIT aux personnes condamnées pour vol au Louvre-Orbital.
 C'est logique.
-CTR: C'est la première fois qu'on me le dit.`); return null; } await g("Direction le Louvre-Orbital !"); sfx('door'); return 'musee'; } },
+CTR: C'est la première fois qu'on me le dit.`); return null; } await g("Direction le Louvre-Orbital !"); return 'musee'; } },
   },
   props: { gilet: { n: 'gilet fluo', img: 'it_gilet', x: 612, y: 745, w: 95, if: () => !F.gilet, look: "Le gilet fluo du chef de chantier, posé sur un cône. Un vêtement qui n'a jamais connu l'effort.", at: [650, 820, 'l'],
     take: async () => { if (!F.greve) return D(`DED: Hé ho ! Touche pas à mon gilet. C'est lui qui a le poste, moi je l'accompagne.`); F.gilet = 1; G.hero.pose = 'reach'; await wait(400); give('gilet'); await D(`Il est à moi ! Je sens déjà monter en moi une irrésistible envie… de ne rien faire en réunion.`); } } },
@@ -128,7 +133,7 @@ CTR: Pour devenir pirate, il faut un Kbis de Pirate. Guichet unique, dans le hal
 Donc les riches.
 CTR: Non. Les PROPRES. C'est la même liste, mais imprimée en vert.
 On m'avait dit que c'était supprimé.
-CTR: Supprimé, rétabli, suspendu, censuré, puis rétabli avec un logo. Les Archives de 2026 sont formelles : personne n'a compris.` },
+CTR: Supprimé, rétabli, suspendu, censuré, puis rétabli avec un logo. Il existe un ordre de moines qui étudie la question. Ils ne sortent plus qu'à vélo.` },
         { q: 'Vous avez déjà arrêté un vrai criminel ?', a: `CTR: Affirmatif. Une dame avait validé son ticket dans le mauvais sens.
 CTR: Les vols de bijoux, en revanche, ne sont pas dans mon périmètre. Sauf si une alarme sonne. Aucune alarme ne sonne jamais.
 *wait 300
@@ -148,8 +153,8 @@ Et que tout le monde l'a perdu ensuite.`,
     miroir: { n: 'miroir', r: [745,310,385,235], look: ["Je me regarde. Un jour, ce visage sera sur une affiche. « Avez-vous vu cet homme ? » Et les gens diront non.", "Ma moustache pousse à une vitesse géologique."] },
     seche: { n: 'sèche-mains', r: [1140,400,110,160], look: "Un sèche-mains à air tiède. Il ne sèche pas, il hésite.", use: "*sfx wind\nVoilà. Mes mains sont toujours mouillées, mais elles ont été écoutées." },
     soucoupe: { n: 'soucoupe', r: [1285,555,85,45], look: "Une soucoupe pour les pourboires. Dedans : un bouton de culotte et une cartouche d'encre. L'économie du ruissellement." },
-    graffiti: { n: 'graffitis', r: [140,430,170,330], pri: .6, look: ["« Pour un bon moment, appelez l'URSSAF. »", "« 2026 est le nouveau 2016. 2526 est le nouveau rien. »", "« Régine est passée ici. Régine ne reviendra pas. »", "Un plan détaillé de la Pyramide du Louvre avec l'heure des rondes. Il n'y a qu'une ligne : « pas de ronde »."] },
-    papier: { n: 'pyramides de papier', r: [1360, 440, 100, 300], look: "Des pyramides de papier toilette. En 2020 et des poussières, il y a eu des guerres pour moins que ça.", take: "PQ: On ne touche pas au stock. Le stock, c'est la civilisation." },
+    graffiti: { n: 'graffitis', r: [140,430,170,330], pri: .6, look: ["« Pour un bon moment, appelez l'URSSAF. »", "« C'était mieux dans cinq minutes. »", "« Régine est passée ici. Régine ne reviendra pas. »", "Un plan détaillé de la Pyramide du Louvre avec l'heure des rondes. Il n'y a qu'une ligne : « pas de ronde »."] },
+    papier: { n: 'pyramides de papier', r: [1360, 440, 100, 300], look: "Des pyramides de papier toilette. On en a retrouvé de semblables dans les caves de l'ancienne Terre. Les savants pensent à un culte. Avec une grosse peur dedans.", take: "PQ: On ne touche pas au stock. Le stock, c'est la civilisation." },
     portillon: { n: 'portillon à pièces', r: [1280,560,100,230], look: () => g(F.wcpaye ? "Le portillon est ouvert. Comme mon portefeuille, mais lui il lui reste quelque chose." : "Accès au dame-pipi robotisé : 2 balles. Pour deux balles, au XXe siècle, on avait une baguette, un journal et un avenir."), on: { piece: async () => { sfx('cash'); lose('piece'); F.wcpaye = 1; await D(`*sfx door
 Adieu, ma fortune.
 PQ: Bienvenue, cher usager. Votre confort est ma prison.`); } }, use: "Il faut une pièce de deux balles. Il n'accepte ni la carte ni la détresse." },
@@ -194,7 +199,7 @@ R('hall', { name: 'Grand hall', bg: 'bg_hall', music: 'station', act: 1, walk: [
     metro: { n: 'escalier (quai)', r: [70, 420, 280, 360], exit: 'quai', look: "L'escalier vers le quai. Il marche, lui. Normal, c'est un escalier." },
     bar: { n: 'bar « Le Trou Noir »', r: [460, 380, 170, 370], at: [545, 778, 'b'], exit: () => { sfx('door'); return 'bar'; }, look: "Le bar « Le Trou Noir ». Tout y rentre, rien n'en ressort. Surtout les salaires." },
     guichet: { n: 'Guichet Unique', r: [800, 280, 300, 470], at: [950, 775, 'b'], exit: () => { sfx('door'); return 'guichet'; }, look: "Le Guichet Unique. Unique, parce qu'ils ont fermé les autres." },
-    borne: { n: 'borne de vérification d\'âge', r: [1105, 500, 140, 290], at: [1200, 800, 'l'], look: ["Une borne de vérification d'âge pour les réseaux sociaux. Interdit aux moins de quinze ans. Elle scanne le visage. Les adultes ont porté la loi, les enfants ont porté des fausses barbes.", "Une plaque : « Ce dispositif respecte votre vie privée. Il la respecte tellement qu'il en garde une copie. »"], use: `RV: Analyse du visage… Âge estimé : 47 ans.
+    borne: { n: 'borne de vérification d\'âge', r: [1105, 500, 140, 290], at: [1200, 800, 'l'], look: ["Une borne de vérification d'âge. La loi est si ancienne que plus personne ne sait de quoi elle protégeait les enfants. Des adultes, sans doute. Elle scanne le visage. Eux, ils portent des fausses barbes.", "Une plaque : « Ce dispositif respecte votre vie privée. Il la respecte tellement qu'il en garde une copie. »"], use: `RV: Analyse du visage… Âge estimé : 47 ans.
 J'en ai 29 !
 RV: Âge estimé après écoute de la voix : 52 ans.` },
     voyante: { n: 'ruelle de la voyante', r: [1270, 380, 190, 400], at: [1360, 785, 'b'], exit: () => { F.schroIci = !F.schroIci; return 'schro'; }, look: "« Madame Schrödinger : voyance, réparation de téléphones, point relais. » Le trépied de l'économie moderne." },
@@ -204,7 +209,7 @@ RV: Âge estimé après écoute de la voix : 52 ans.` },
     dome: { n: 'coupole', r: [300, 0, 1250, 270], look: "La coupole. Trois vitres manquent. Le ministère parle d'« aération structurelle »." },
   },
   actors: {
-    fluo: { c: 'FLU', x: 330, y: 872, look: "Marie-Fluo. Elle tient ce rond-point depuis si longtemps qu'il figure sur les cartes à son nom.",
+    fluo: { c: 'FLU', x: 330, y: 872, look: "Marie-Fluo. Elle tient ce rond-point, comme sa mère, et la mère de sa mère. Il figure sur les cartes à leur nom. Son gilet est rose. Il paraît qu'il ne l'a pas toujours été.",
       on: { rapport: async () => { if (F.petition) return; await D(`FLU: C'est quoi, ce parpaing ?
 Le rapport annuel de la Cour des comptes. 1 200 pages.
 FLU: Quelqu'un l'a lu ?
@@ -213,11 +218,13 @@ FLU: Alors il va enfin réchauffer quelqu'un.
 *sfx boom
 FLU: Regarde-moi ça. Le chapitre « Gaspillage » prend super bien. Tiens, gamin, je te file ma pétition. Deux millions de signatures. Elle a jamais servi à rien, autant qu'elle serve à toi.`); lose('rapport'); F.petition = 1; give('petition'); }, '*': `FLU: Ça brûle ? Non ? Alors garde.` },
       talk: () => tree('fluo', [
-        { q: 'Vous manifestez contre quoi ?', a: `FLU: Au début, c'était le prix du carburant. Puis le reste. Maintenant, c'est surtout pour voir du monde.
-FLU: On nous a promis un Grand Débat. On a eu un micro. Il était pas branché.` },
-        { q: 'C\'est quoi ce rouleau ?', a: `FLU: Une pétition. Deux millions de signatures.
-Et ça a donné quoi ?
-FLU: Un ministre a dit qu'il « entendait ». Il entendait. Comme on entend un voisin qui perce.`, },
+        { q: 'Vous manifestez contre quoi ?', a: `FLU: On sait plus trop. Ma mère tenait le rond-point, et sa mère avant elle. Le samedi, on allume le feu. C'est la coutume.
+FLU: Y a un vieux chant qui dit que c'était pas pour l'essence, c'était pour le reste. L'essence, plus personne sait ce que c'est. Mais le reste, on l'a toujours.
+Et le gilet ?
+FLU: De famille. À l'origine, il était d'une autre couleur. Un jour, quelqu'un l'a lavé avec un drapeau rouge.` },
+        { q: 'C\'est quoi ce rouleau ?', a: `FLU: Une pétition. Deux millions de signatures, sur neuf générations.
+Et ça demande quoi ?
+FLU: La première page s'est perdue. On signe quand même. Le jour où on la retrouve, ça va barder.`, },
         { q: 'Vous me donneriez votre pétition ?', if: () => !F.petition && G.s.seen['fluo:1'], keep: 1, a: `FLU: Donnant, donnant. Moi, j'ai froid. Trouve-moi un truc qui brûle longtemps et qui manquera à personne.` },
         { q: 'Vous voulez devenir pirate ?', a: `FLU: J'ai fait vingt ans d'intérim et trois plans sociaux. Tes abordages, ça me fait doucement rigoler.
 FLU: Demande plutôt au gamin, là-bas, avec son téléphone. Il s'ennuie tellement qu'il s'est mis à lire les CGU.` },
@@ -246,8 +253,8 @@ ENZ: Toi, là. J'vais mettre « adulte en difficulté ».` },
         { q: 'Tu veux devenir pirate ?', keep: 1, if: () => !F.enzo, a: [`ENZ: Bof. Déjà, j'ai pas accès aux réseaux, c'est interdit aux moins de quinze ans. Alors pirate, sans pouvoir le poster, ça existe pas.
 Et si je te faisais passer la vérification d'âge ?
 ENZ: Tu me fais passer pour un vieux, je te suis jusqu'au bout de la galaxie. Mais la caméra, elle regarde les poils. Faut des poils.`, `ENZ: Trouve-moi une tête de daron et j'suis ton homme. Faut des poils, elle regarde que ça.`] },
-        { q: 'Tu sais ce que c\'est, 2026 ?', a: `ENZ: L'Antiquité ? On l'a vu en histoire. Les gens parlaient à des machines, et les machines disaient « excellente question ».
-ENZ: Y avait un président avec des lunettes de soleil bleues, et un trésor qu'ils appelaient « la RAM ». Ils faisaient la guerre pour ça, j'crois.` },
+        { q: 'Vous faites quoi, en histoire ?', a: `ENZ: La fin des anciens. Ils demandaient tout à des machines, et les machines répondaient « excellente question ». Du coup, ils ont arrêté de chercher la réponse.
+ENZ: Y a eu un roi avec des lunettes bleues, aussi. Et ils se battaient pour un trésor, « la RAM ». D'après la prof, c'était un mouton.` },
         { q: 'Tu dois rendre quoi, comme rapport ?', a: `ENZ: Dix pages. « Ce que m'a appris le monde du travail. » Pour l'instant, j'ai écrit « Attendre ».` },
         { q: 'À plus, Enzo.', end: 1, a: `ENZ: C'est ça. Le bus, tonton.` },
       ]) },
@@ -278,15 +285,15 @@ const NEWS = [
   `N: BFMÉTÉORITE : « Pénurie de mémoire : une grand-mère revend ses souvenirs de vacances. La Bretagne est partie à 400 balles. »`,
   `N: BFMÉTÉORITE : « Sport : prix record pour un billet de finale. L'acheteur précise qu'il ne pourra pas venir, il a vendu ses jambes. »`,
   `N: BFMÉTÉORITE : « Le patron de SpaceEgo n'est plus trillionnaire. Une cellule psychologique a été ouverte. Pour les autres. »`,
-  `N: BFMÉTÉORITE : « Culture : trente ans après, le Louvre-Orbital change enfin son mot de passe. Il devient "LOUVRE". Avant, c'était "louvre". »`,
+  `N: BFMÉTÉORITE : « Culture : après cinq siècles de réflexion, le Louvre-Orbital change son mot de passe. Il devient "LOUVRE". Avant, c'était "louvre". »`,
   `N: BFMÉTÉORITE : « Météo : canicule sur toutes les planètes. Le gouvernement recommande de penser à un glaçon. »`,
-  `N: BFMÉTÉORITE : « Jeux vidéo : la boîte du prochain GTA ne contiendra ni disque, ni code, ni boîte. Record de précommandes. »`,
+  `N: BFMÉTÉORITE : « Jeux vidéo : la boîte du prochain Grand Vol d'Astronef ne contiendra ni disque, ni code, ni boîte. Record de précommandes. »`,
   `N: BFMÉTÉORITE : « Société : un homme a lu les conditions générales jusqu'au bout. Il est porté disparu. »`,
   `N: BFMÉTÉORITE : « International : Donald Crump veut acheter Groenlune. Groenlune répond qu'elle n'est pas sur le Bon Coin. »`,
   `N: BFMÉTÉORITE : « Débat ce soir : faut-il interdire les débats ? Avec dix invités qui n'ont pas la réponse. »`,
 ];
 R('bar', { name: 'Le Trou Noir', bg: 'bg_bar', music: 'bar', act: 1, walk: [[880, 720], [1330, 715], [1350, 820], [1700, 880], [470, 880], [640, 820]], sc: [700, 300, 880, 440], fx: [['flick', 1010, 290, 330, 'rgba(255,60,190,1)'], ['steam', 600, 470], ['glow', 1590, 330, 330, 'rgba(255,220,160,1)']],
-  fg: [{ z: 700, p: [[0, 685], [120, 700], [835, 578], [862, 600], [835, 740], [820, 780], [310, 900], [0, 950]] }], draw: c => { if (F.tvon) { c.save(); c.globalAlpha = .55 + Math.random() * .2; c.fillStyle = ['#ff7ab8', '#ffb3d1', '#c86bff'][Math.floor(G.time * 2) % 3]; c.beginPath(); c.moveTo(148, 118); c.lineTo(270, 130); c.lineTo(262, 245); c.lineTo(140, 232); c.fill(); c.restore(); } },
+  fg: [{ z: 700, p: [[0, 685], [120, 700], [835, 578], [862, 600], [835, 740], [820, 780], [310, 900], [0, 950]] }], 
   entry: { def: [1220, 740, 'f'] },
   first: `« Le Trou Noir ». Moquette aux murs, espoirs au sol.
 JOS: Referme derrière toi, y a du vide !`,
@@ -309,17 +316,17 @@ NOR: Voilà. Un déménagement.
 BEB: C'est qu'on avait presque fini.`); give('cle_mm'); } } },
     tireuse: { n: 'tireuses à bière', r: [390, 490, 120, 150], look: "Pression au choix : la blonde, la brune, ou la fiscale." },
     cafe: { n: 'machine à café', r: [500, 440, 120, 120], look: "Elle fait un café si noir que la lumière n'en sort pas. C'est de là que vient le nom du bar." },
-    dessous: { n: 'dessous du comptoir', r: [560, 720, 230, 110], at: [760, 850, 'l'], look: async () => { if (F.gum) return g("Il reste des chewing-gums, mais ceux-là ont des droits acquis."); await g("Sous le comptoir : une forêt de chewing-gums. Des stalactites. Un écosystème. Il y en a un encore souple."); }, take: async () => { if (F.gum) return g("Un, ça va. Deux, c'est une collection."); F.gum = 1; G.hero.pose = 'crouch'; await wait(500); give('gum'); await g("Il a fait « slurp ». Je n'en parlerai jamais à personne."); } },
+    dessous: { n: 'dessous du comptoir', r: [560, 720, 230, 110], at: [650, 880, 'b'], look: async () => { if (F.gum) return g("Il reste des chewing-gums, mais ceux-là ont des droits acquis."); await g("Sous le comptoir : une forêt de chewing-gums. Des stalactites. Un écosystème. Il y en a un encore souple."); }, take: async () => { if (F.gum) return g("Un, ça va. Deux, c'est une collection."); F.gum = 1; G.hero.pose = 'crouch'; await wait(500); give('gum'); await g("Il a fait « slurp ». Je n'en parlerai jamais à personne."); } },
     neon: { n: 'néon', r: [905, 220, 230, 160], look: "« LE TROU NOIR ». Le T grésille. Quand il s'éteint, c'est encore pire." },
     hublot: { n: 'hublot', r: [705, 300, 245, 250], look: "Une nébuleuse violette. Dans les brochures ils disent « romantique ». En vrai c'est du gaz. Comme beaucoup de choses romantiques." },
-    flechettes: { n: 'jeu de fléchettes', r: [970, 400, 120, 130], look: "Au centre, une photo d'un patron de la tech. Il y a tellement de trous qu'on dirait son modèle économique.", use: "*sfx step\nEn plein dans le mur. Le mur et moi, on se comprend." },
+    flechettes: { n: 'jeu de fléchettes', r: [970, 400, 120, 130], look: "Au centre, une photo d'un patron de la tech. Il y a tellement de trous qu'on dirait son modèle économique.", use: "*set flechettes\n*sfx step\nEn plein dans le mur. Le mur et moi, on se comprend." },
     porte: { n: 'sortie (hall)', r: [1110, 330, 230, 370], exit: () => { sfx('door'); return 'hall'; }, look: "La sortie. Personne ne l'utilise debout." },
     tickets: { n: 'jeux à gratter', r: [1760, 460, 160, 220], at: [1680, 870, 'r'], look: ["« Gratte-Retraite » : grattez, et découvrez votre âge de départ. Lot de consolation : 71 ans.", "« Astro-Millionnaire ». Une chance sur 19 millions. C'est mieux que Parcoursup."], use: "La dernière fois, j'ai gagné un ticket gratuit. Qui m'a fait gagner un ticket gratuit. J'ai tenu deux ans comme ça." },
     affichettes: { n: 'affichettes', r: [1785, 330, 100, 125], at: [1690, 875, 'r'], look: () => g(F.tract ? "« Perdu : dignité. Récompense symbolique. » « Cherche batteur. Pour frapper quelqu'un. »" : "Des petites annonces, et un tract syndical : « PRÉAVIS DE GRÈVE ILLIMITÉE, motif à compléter ». Une pile entière."), take: async () => { if (F.tract) return g("J'en ai déjà pris un. La lutte, c'est comme les petits-fours : un seul, sinon on se fait remarquer."); F.tract = 1; G.hero.pose = 'reach'; await wait(350); give('tract'); await g("Un préavis de grève vierge. Il ne manque que la colère et la date."); } },
     scene: { n: 'scène', r: [1370, 690, 400, 170], pri: 1.4, look: "La scène ouverte. Elle a vu naître de grands humoristes. Elle les a surtout vus mourir." },
   },
   actors: {
-    josiane: { c: 'JOS', x: 395, y: 740, h: 400, z: 600, behind: 1, img: () => F.tvon ? 'npc_josiane2' : 'npc_josiane', also: ['npc_josiane2'], at: [700, 830, 'l'], look: "Josiane, la patronne. Trois yeux, zéro patience. Elle peut vous servir, vous juger et vous oublier en même temps.",
+    josiane: { c: 'JOS', x: 395, y: 740, h: 400, z: 600, behind: 1, img: () => F.tvon ? 'npc_josiane2' : 'npc_josiane', also: ['npc_josiane2'], at: [645, 850, 'l'], look: "Josiane, la patronne. Trois yeux, zéro patience. Elle peut vous servir, vous juger et vous oublier en même temps.",
       on: { photo: `JOS: Joli. Je la mets derrière le bar, avec les interdits de chéquier.`, piece: `JOS: Deux balles ? À ce prix-là, tu peux renifler le bouchon.`, '*': `JOS: Range-moi ça, c'est un établissement respectable. Enfin, c'est un établissement.` },
       talk: async () => { if (F.tvon) return D(`JOS: CHUUUT ! Gérard va choisir l'anomalie, je le SENS !`); await tree('josiane', [
         { q: 'Bonjour ! Je veux devenir pirate de l\'espace.', a: `JOS: Pirate ? Mon pauvre lapin, plus personne ne recrute. Maintenant c'est tous des auto-entrepreneurs. T'as un SIRET ?
@@ -334,7 +341,7 @@ JOS: Leur ardoise est tellement lourde que le mur penche. Tant qu'elle est pas e
 JOS: Moi, mon truc, c'est « L'Amour est dans le Trou de Ver ». Quand ça passe, tu peux me voler les dents, je sens rien.` },
         { q: 'Je repasserai.', end: 1, a: `JOS: C'est une menace ou une ardoise ?` },
       ]); } },
-    duo: { c: 'NOR', x: 860, y: 862, h: 400, at: [1140, 874, 'l'], look: "Bébert et Norbert. Cent quarante ans d'expérience à eux deux, dont cent trente assis.",
+    duo: { c: 'NOR', x: 860, y: 862, h: 400, pied: 0, at: [1140, 874, 'l'], look: "Bébert et Norbert. Cent quarante ans d'expérience à eux deux, dont cent trente assis.",
       at: [1080, 868, 'l'], on: { piece: `BEB: Deux balles ! Garde ça pour ta retraite, petit. Ça EST ta retraite.`, '*': `NOR: Ça se boit ?
 BEB: Non ?
 NOR: Alors on n'est pas concernés.` },
@@ -351,7 +358,7 @@ NOR: C'est l'intention ! C'est le regard ! Y a une NOBLESSE !
 BEB: Le bon pirate, quand il te vole, tu te sens… choisi.
 AV: Je signale que ceci est un hommage. Un hommage, c'est comme un plagiat, mais avec une larme.` },
         { q: 'Vous avez connu Barbe-Bulle ?', a: `NOR: Chut ! Pas ce nom-là ici !
-BEB: Le plus terrible des pirates. Il levait des fonds comme on lève une armée. Mort en 2026, dans l'explosion de la Bulle.
+BEB: Le plus terrible des pirates. Il levait des fonds comme on lève une armée. Mort y a cinq cents ans, dans l'explosion de la Bulle. Soufflé par son propre cours de Bourse.
 NOR: On dit que son esprit est resté coincé dans le Cloud. Et qu'il attend. Qu'un imbécile accepte ses cookies.
 Quel genre d'imbécile ferait ça ?
 BEB: …
@@ -395,7 +402,7 @@ N: L'écran affiche le numéro 0066. Il affiche le numéro 0066 depuis mars.`,
   hs: {
     chaises: { n: 'chaises', r: [90, 600, 620, 180], look: "Des chaises en plastique orange. Certaines ont encore quelqu'un dessus, techniquement." },
     squelette: { n: 'tache en forme de squelette', r: [330, 650, 200, 160], look: "Une tache en forme de squelette. Il venait pour un renouvellement de carte d'identité. Il l'a eue. Elle a expiré avant lui." },
-    magazines: { n: 'magazines', r: [130, 800, 105, 65], look: ["« Paris-Astre », numéro de 2026. En une : « Le Président a-t-il un nouveau look ? Notre enquête sur des lunettes. »", "Un horoscope : « Lion : non. »"] },
+    magazines: { n: 'magazines', r: [130, 800, 105, 65], look: ["« Paris-Astre ». Un numéro si vieux qu'il est en papier. En une : « Les lunettes du Président : ce qu'elles nous cachent. » La réponse est page 12. La page 12 a été arrachée.", "Un horoscope : « Lion : non. »"] },
     rapport: { n: 'gros rapport', r: [235, 795, 150, 65], if: () => !F.rapport, look: "« Rapport annuel de la Cour des comptes ». Tellement épais qu'il cale la table, l'immeuble et l'économie.", take: async () => { F.rapport = 1; G.hero.pose = 'crouch'; await wait(500); give('rapport'); await g("Je l'emprunte. Personne ne s'en rendra compte. C'est même écrit dedans : « constat : personne ne s'en rend compte ».  "); } },
     ecran: { n: 'écran des numéros', r: [900, 225, 170, 90], look: () => g(F.passe ? "0066. C'est moi ! C'est MOI !" : "« 0066 ». Un chiffre qui a quelque chose de… symétrique. Si on le regarde la tête en bas, on dirait 9900.") },
     vitre: { n: 'vitre', r: [750, 330, 470, 90], look: "Une vitre blindée. Elle ne protège pas la dame des usagers, elle protège les usagers de l'espoir." },
@@ -459,7 +466,7 @@ R('garage', { name: "Thib'Occaz", bg: 'bg_garage', music: 'garage', act: 1, walk
   first: `Ça sent la vanille synthétique et le crédit à 21 %.
 THI: Hey hey HEY la famille ! C'est Thib ! Abonne-toi à ma vie !`,
   hs: {
-    dubai: { n: 'décor de Dubaï', r: [80, 330, 330, 430], look: ["Dubaï. En carton. On voit le pli au milieu de la tour. Vers 2026, tout le monde vivait là-bas, surtout les gens qui devaient de l'argent ici.", "Le sable est du riz. J'ai goûté."] },
+    dubai: { n: 'décor de Dubaï', r: [80, 330, 330, 430], look: ["Dubaï. En carton. On voit le pli au milieu de la tour. Dans les légendes, c'est là-bas que partaient les gens qui devaient de l'argent. On ne les revoyait jamais, mais on voyait leurs photos.", "Le sable est du riz. J'ai goûté."] },
     ring: { n: 'anneau lumineux', r: [235, 570, 90, 290], look: "Une lampe en forme d'auréole. C'est le seul endroit du garage où Thib a l'air d'un saint." },
     gonf: { n: 'bonhomme gonflable', r: [400, 470, 150, 270], look: ["Un bonhomme gonflable qui s'agite dans tous les sens sans jamais avancer. C'est le PDG officiel.", "Il danse. Il danse parce qu'il n'a pas de colonne vertébrale. Je l'envie."] },
     comptoir: { n: 'comptoir', r: [560, 510, 220, 190], look: "Le comptoir. Une affichette : « La maison ne reprend ni les vaisseaux ni les remords. »" },
@@ -509,7 +516,7 @@ X('poils', 'gum', async () => { await D(`Les poils du chat, le chewing-gum du co
 Une moustache ! Elle a plus de personnalité que la mienne.`); lose('poils', 'gum'); F.moustache = 1; give('moustache'); });
 
 /* ===================== LOUVRE-ORBITAL ===================== */
-R('musee', { name: 'Parvis du Louvre-Orbital', bg: 'bg_musee', music: 'voyante', act: 1, walk: [[300, 884], [730, 815], [1080, 815], [1380, 884]], sc: [800, 330, 884, 400], fx: [['glow', 870, 380, 200, 'rgba(255,190,90,1)'], ['dust', 14, '200,220,255']], entry: { def: [420, 880, 'r'], galerie: [800, 830, 'f'] },
+R('musee', { name: 'Parvis du Louvre-Orbital', bg: 'bg_musee', music: 'voyante', act: 1, walk: [[300, 884], [730, 815], [1080, 815], [1380, 884]], sc: [800, 330, 884, 400], fx: [['glow', 870, 380, 200, 'rgba(255,190,90,1)'], ['dust', 14, '200,220,255']], entry: { def: [420, 925, 'r'], galerie: [800, 830, 'f'] },
   first: `Le Louvre-Orbital. Neuf milliards d'années d'histoire, et une fenêtre ouverte au premier.`,
   hs: {
     navette: { n: 'navette (Châtelet)', r: [0, 640, 230, 244], at: [330, 884, 'l'], exit: () => { sfx('door'); return 'quai'; }, look: "La navette pour Châtelet. Elle attend. Pas moi, juste en général." },
@@ -520,15 +527,15 @@ Il me faudrait une tenue de travail. Un truc qui dit « ne me posez pas de quest
 N: Une dame, sur le parvis : « Ah, c'est bien, ils font enfin des travaux ! »
 N: Un policier vous tient l'échelle.`); F.mm = 1; await go('galerie'); } } },
     echelle: { n: 'échelle', r: [330, 410, 480, 260], look: "Une échelle mécanique pointée vers une fenêtre ouverte. Si c'était un piège, on trouverait ça grossier.", use: () => perform2('use', ROOMS.musee.hs.mm) },
-    balcon: { n: 'balcon', r: [730, 300, 280, 210], at: [870, 830, 'b'], look: "Un balcon au premier étage, avec une fenêtre grande ouverte. Depuis octobre 2025. Ils attendent le devis.", use: "Trop haut. Il me faudrait un truc qui monte. Pour les meubles, par exemple." },
+    balcon: { n: 'balcon', r: [730, 300, 280, 210], at: [870, 830, 'b'], look: "Un balcon au premier étage, avec une fenêtre grande ouverte. Elle l'est déjà sur les plus vieilles gravures. Ils attendent le devis.", use: "Trop haut. Il me faudrait un truc qui monte. Pour les meubles, par exemple." },
     porte: { n: 'entrée principale', r: [815, 590, 125, 190], at: [870, 820, 'b'], look: "L'entrée officielle. Billet à 32 balles, trois heures de queue, fouille au corps. Pour voir le dos de gens qui filment la Joconde.", use: "Fermée. « Mouvement social et mur porteur »." },
     pyramide: { n: 'pyramide', r: [1060, 90, 500, 480], look: "La pyramide. Il lui manque un bout. L'original est chez un collectionneur qui « ne savait pas »." },
-    billets: { n: 'billetterie', r: [1420, 530, 330, 390], at: [1370, 880, 'r'], look: "« Fermé. Réservez en ligne. » En ligne : « Réservez sur place. »" },
+    billets: { n: 'billetterie', r: [1420, 530, 330, 390], at: [1210, 940, 'r'], look: "« Fermé. Réservez en ligne. » En ligne : « Réservez sur place. »" },
     file: { n: 'file d\'attente vide', r: [1100, 780, 300, 190], look: "Une file d'attente vide. J'ai fait la queue cinq minutes, par réflexe." },
     camera: { n: 'caméra de surveillance', r: [1695, 425, 130, 115], look: "Une caméra de surveillance. Elle filme un mur. Le mur est très bien protégé." },
     chaise: { n: 'chaise du gardien', r: [1665, 810, 140, 74], at: [1380, 884, 'r'], look: "La chaise du gardien de nuit. Elle est vide. C'est la mieux payée des deux." },
   } });
-R('galerie', { name: "Galerie d'Apollon 11", bg: 'bg_galerie', music: 'palais', act: 1, walk: [[380, 850], [760, 850], [780, 884], [1540, 884], [380, 884]], sc: [840, 420, 884, 460], fx: [['glow', 975, 520, 260, 'rgba(255,220,150,1)'], ['dust', 24]], entry: { def: [430, 860, 'r'] },
+R('galerie', { name: "Galerie d'Apollon 11", bg: 'bg_galerie', music: 'palais', act: 1, walk: [[380, 850], [1290, 850], [1540, 900], [1540, 884], [380, 884]], sc: [840, 420, 884, 460], fx: [['glow', 975, 520, 260, 'rgba(255,220,150,1)'], ['dust', 24]], entry: { def: [430, 860, 'r'] },
   first: async () => { await D(`La Galerie d'Apollon 11 ! Les joyaux de la couronne, les cosmonautes en toge…
 SOL: Tu es en retard.
 *pose shock
@@ -544,7 +551,7 @@ SOL: Je sais ce que c'est. Je voulais voir si tu tiendrais jusqu'au bout.`); },
     couronne: { n: 'couronne', r: [790, 390, 370, 480], at: [770, 875, 'r'], look: ["La couronne de l'impératrice. 1 354 diamants, 56 émeraudes, et une étiquette « Made in Guangzhou ».", "La vitrine n'est pas fermée. Il y a un mot : « Merci de refermer après. »"],
       take: async () => { if (!F.alarme) return D(`Je pourrais la prendre… et repartir tranquillement. Personne ne s'en apercevrait avant l'inventaire. En 2540.
 Mais il me faut un CASIER JUDICIAIRE. Donc il faut qu'on m'ARRÊTE. Et pour ça, il faudrait que cette alarme sonne au moins une fois dans sa vie.`);
-        G.hero.pose = 'reach'; await wait(500); sfx('alarm'); await D(`*wait 700
+        G.hero.pose = 'reach'; await wait(500); F.courPrise = 1; sfx('alarm'); await D(`*wait 700
 N: DRIIIIIING ! Pour la première fois depuis sa construction, l'alarme du Louvre-Orbital fonctionne.
 GAR: Hein ? Quoi ? C'est la cantine ?
 *pose shock
@@ -605,12 +612,12 @@ SCH: Entre, Gontran Lagrange. Comme le point.
 Vous connaissez le point ?!
 SCH: Évidemment. L'endroit où deux forces s'annulent, et où plus rien ne bouge. Tu portes bien ton nom.` },
       { q: 'Je veux devenir pirate et trouver un trésor.', a: `SCH: Le seul trésor qui vaille est la GROSSE BARRETTE.
-SCH: Vois-tu, de l'ancienne Terre, il ne nous reste qu'UNE sauvegarde : décembre 2026. Tout le reste a été effacé par quelqu'un qui manquait de place pour des photos de brunch.
+SCH: Vois-tu, de l'ancienne Terre, il ne nous reste qu'UNE sauvegarde. Un seul mois. Un mois de décembre, avec de la neige et des promotions. Tout le reste a été effacé par quelqu'un qui manquait de place pour des photos de brunch.
 SCH: Notre civilisation entière est bâtie sur ce mois-là. C'est pour ça que tout va mal, mais avec beaucoup de références.
 Et la Barrette ?
 SCH: Une mémoire si vive qu'elle contiendrait le monde. En pleine Grande Pénurie de RAM, un pirate l'a cachée. Celui qui la possède peut tout réécrire.` },
       { q: 'Qui l\'a cachée ?', if: () => G.s.seen['schro:1'], a: `SCH: BARBE-BULLE. Le pirate de la tech. Il promettait la Lune, il a vendu des actions de la Lune.
-SCH: En 2026, sa bulle a explosé. Lui avec. Mais il avait souscrit une sauvegarde. Il hante le Cloud, en attendant qu'un innocent clique sur « Tout accepter ».
+SCH: Un soir d'hiver, sa bulle a explosé. Lui avec. Mais il avait souscrit une sauvegarde. Il hante le Cloud, en attendant qu'un innocent clique sur « Tout accepter ».
 SCH: Si cela arrive, il reviendra. Sous la forme la plus terrible qui soit.
 Un zombie ?
 SCH: Un ABONNEMENT.` },

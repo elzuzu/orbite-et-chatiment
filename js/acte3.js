@@ -125,7 +125,7 @@ TAN: Ou quand l'horloge maître du data center changera de mois. C'est la même 
 }
 
 /* ===================== DATA CENTER ===================== */
-R('serveurs', { name: 'Le data center', bg: 'bg_serveurs', music: 'forteresse', act: 3, walk: [[560, 850], [780, 835], [1140, 835], [1340, 850], [1640, 865], [1640, 884], [560, 884]], sc: [835, 350, 884, 400], fx: [['ember', 960, 560], ['glow', 960, 430, 260, 'rgba(255,120,80,1)'], ['glow', 1485, 640, 260, 'rgba(120,255,200,1)'], ['steam', 1620, 340], ['dust', 14]], entry: { def: [1620, 872, 'l'] },
+R('serveurs', { name: 'Le data center', bg: 'bg_serveurs', music: 'forteresse', act: 3, walk: [[560, 850], [780, 835], [1140, 835], [1340, 850], [1640, 865], [1690, 912], [1760, 936], [1760, 955], [560, 884]], sc: [835, 350, 884, 400], fx: [['ember', 960, 560], ['glow', 960, 430, 260, 'rgba(255,120,80,1)'], ['glow', 1485, 640, 260, 'rgba(120,255,200,1)'], ['steam', 1620, 340], ['dust', 14]], entry: { def: [1715, 938, 'l'] },
   first: `Le data center. Il fait quarante-deux degrés d'un côté et moins dix de l'autre. En moyenne, c'est très agréable.
 BUL: (en veille) Zzz… abonnez-vous… zzz…
 C'est son noyau. Barbe-Bulle est stocké ICI. Dans un cercueil avec du wifi.`,
@@ -159,7 +159,7 @@ La température tombe. La plaque du sarcophage redevient grise.`); } },
     poisson: { n: 'poisson rouge', r: [1380, 340, 80, 90], pri: .4, look: ["Un poisson rouge dans un bocal. Il a un badge : « Bernard, Directeur des Systèmes d'Information ».", "Sa mémoire dure trois secondes. C'est deux de plus que la moyenne du secteur."], talk: `Bonjour, Bernard.
 N: Bernard fait une bulle. Il demandera un audit.` },
     racks: { n: 'serveurs', r: [440, 170, 330, 500], look: "Des milliers de serveurs. Ils stockent toutes les photos de repas de l'humanité. On a perdu Homère, mais on a gardé vos sushis." },
-    porte: { n: 'open space', r: [1660, 450, 190, 440], at: [1630, 872, 'r'], exit: () => { sfx('door'); return 'openspace'; }, look: "Retour à l'open space. J'hésite. Il fait bon, ici." } } });
+    porte: { n: 'open space', r: [1660, 450, 190, 440], at: [1725, 936, 'b'], exit: () => { sfx('door'); return 'openspace'; }, look: "Retour à l'open space. J'hésite. Il fait bon, ici." } } });
 
 /* ===================== SALLE DU TRÔNE ===================== */
 const PUBS = [`« …TA PLACE EST… » …DANS LE CANAPÉ KLÖNK ! Le Canapé KLÖNK : trois places, deux vis en trop, un divorce !`, `« …MA VENGEANCE SERA… » …SANS SUCRES AJOUTÉS ! Vengeance Zéro : tout le goût de la haine, sans les calories !`, `« …TU VAS MOURIR… » …D'ENVIE devant nos prix ! Mourir d'Envie, dans la zone commerciale, entre le magasin de chaussures et l'autre magasin de chaussures !`, `« …AGENOUILLE-TOI… » …SANS DOULEUR, avec Genouflex ! Genouflex, remboursé par personne !`];
@@ -198,7 +198,8 @@ C'est un sous-verre.`); }, use: () => ROOMS.trone.hs.tablette.take() },
 Bon. Il est dehors, j'ai les coordonnées. Il ne reste plus qu'à ouvrir la fenêtre pour qu'il s'envole avec la buée. Le levier rouge, à gauche.`); } } } });
 ROOMS.trone.actors.bul2.at = [620, 868, 'l'];
 async function finActe3() {
-  G.hero.pose = 'reach'; music('final'); await D(`*sfx click
+  G.hero.pose = 'reach'; music('final'); await D(`*set levierT
+*sfx click
 Le levier est… un peu dur…
 BUL: ARRÊTE ! LAGRANGE ! Avant que tu ne fasses une BÊTISE ! Il faut que tu saches une chose !
 Tu as détruit ma vie ! Tu m'as fait radier !

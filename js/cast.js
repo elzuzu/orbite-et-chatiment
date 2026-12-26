@@ -62,7 +62,7 @@ I('telecommande', 'télécommande', "Universelle. Le seul pouvoir que j'aie jama
 I('eponge', 'éponge', ["Une éponge jaune. Elle a vu des choses. Elle EST des choses.", "Elle peut absorber n'importe quoi. Même une dette, paraît-il."]);
 I('tract', 'préavis de grève', "« PRÉAVIS DE GRÈVE ILLIMITÉE. Motif : à compléter. » Solidaires, unis, et préremplis. Signé : S. Éclipse.");
 I('gilet', 'gilet fluo', ["Un gilet fluorescent. Avec ça sur le dos, on peut démonter la tour Eiffel en plein jour, les gens vous tiennent l'échelle.", "Le seul vêtement au monde qui rend à la fois très visible et totalement invisible."]);
-I('cle_mm', 'clé du monte-meuble', "La clé d'un monte-meuble. Dans l'imaginaire collectif : déménagement. Dans les faits, depuis octobre 2025 : culture.");
+I('cle_mm', 'clé du monte-meuble', "La clé d'un monte-meuble. Dans l'imaginaire collectif : déménagement. Au Louvre : programme culturel.");
 I('casier', 'casier judiciaire', "Mon premier casier judiciaire ! Maman va être fière. Et surprise que j'aie terminé quelque chose.");
 I('bracelet', 'bracelet électronique', ["Un bracelet électronique. Modèle « Ancien Chef d'État », avec coutures sellier.", "Il paraît qu'avec ça, toutes les portes s'ouvrent. À 22 h elles se referment."]);
 I('rapport', 'rapport de la Cour des comptes', ["1 200 pages. Tranche intacte. Aucun être vivant ne l'a jamais ouvert.", "Chapitre 1 : « Il faut faire des économies ». Chapitre 2 : « Coût de l'impression de ce rapport : 4 millions »."]);
@@ -94,7 +94,7 @@ I('veronique', 'Ver-Onique', "Un tuyau de piscine avec du rouge à lèvres. J'ai
 I('trophee', "Cochonnet d'Or", "Le Cochonnet d'Or, encore tiède de suc gastrique. Ça se dévisse. Tout se dévisse si on n'a pas de dignité.");
 I('galette', 'galette', "Une galette bien ronde, avec un trou au milieu. Pur beurre. On dirait presque un disque.");
 I('recette', 'recette du quatre-quarts', "« Quatre-quarts de Maman Bulle : 250 g de beurre, 250 g de sucre, 250 g de farine, 250 g d'œufs, et mets ton manteau. »");
-I('boite', 'boîte de GTA VII (vide)', "Grand Vol d'Astronef VII, édition physique, 79,99. La boîte est là. Le disque, non. C'est comme acheter un cercueil et découvrir le concept à la fin.");
+I('boite', 'boîte du Sept (vide)', "Grand Vol d'Astronef VII, édition physique, 79,99. La boîte est là. Le disque, non. C'est comme acheter un cercueil et découvrir le concept à la fin.");
 I('boite2', 'boîte avec galette dedans', "Une boîte de jeu vidéo avec une VRAIE galette dedans. Des hommes ont pleuré pour moins que ça.");
 I('q1', 'quart de QR code (télé)', "Un quart de QR code, plastifié en carte de presse. Il sent le café froid et la certitude.");
 I('q2', 'quart de QR code (budget)', "Un quart de QR code, annexe 47 du budget, alinéa « divers ». C'est toujours dans « divers ».");

@@ -58,7 +58,7 @@ P('bar', {
 });
 P('guichet', {
   chantal: 'Déranger madame Pulsar dans l\'exercice de ses fonctions > Redemander, en articulant|Compter les tampons dans le chignon', chaises: 'Choisir la chaise où je vieillirai', squelette: 'Saluer celui qui attendait avant moi',
-  magazines: 'M\'informer sur l\'année 2026', rapport: 'Emprunter un pavé que personne n\'a lu|Soupeser le rapport du regard', ecran: 'Voir où en est la file', vitre: 'Me demander qui cette vitre protège', affich: 'Lire les menaces, avec le sourire',
+  magazines: 'M\'informer sur un monde disparu', rapport: 'Emprunter un pavé que personne n\'a lu|Soupeser le rapport du regard', ecran: 'Voir où en est la file', vitre: 'Me demander qui cette vitre protège', affich: 'Lire les menaces, avec le sourire',
   tickets: { take: 'Prendre un numéro, et mon mal en patience > Reprendre un numéro', look: 'Observer la machine à désespoir' }, plante: 'Présenter mes condoléances à la plante', borne: 'Simplifier mes démarches, soi-disant|Regarder ce qui a remplacé quatre personnes', sortie: 'Fuir sans ticket|Regarder la sortie avec envie',
 });
 P('garage', {
