@@ -124,12 +124,12 @@ function tickHero(dt) {
   if (d <= v || d < 2) { h.x = w.x; h.y = w.y; h.walk = null; h.run = false; if (w.dir) h.dir = w.dir; else if (h.dir === 'b') h.dir = 'f'; w.r(true); return; }
   const vy = Math.abs(dy) > Math.abs(dx) * 1.3 ? .75 : 1; h.x += dx / d * v * vy; h.y += dy / d * v * vy;
   h.dir = Math.abs(dx) * 1.25 > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'f' : 'b');
-  h.phase += dt * (h.run ? 17 : 10.5); const st = Math.floor(h.phase / 4.525); if (st !== h.st) { h.st = st; sfx('step'); }
+  h.phase += dt * (h.run ? 17 : 10.5); const st = Math.floor(h.phase / 4.115); if (st !== h.st) { h.st = st; sfx('step'); }
 }
 function stopWalk() { const w = G.hero.walk; if (w) { G.hero.walk = null; G.hero.run = false; w.r(false); } }
 function drive(vx, vy, dt, run) { // déplacement direct : stick ou flèches
   const h = G.hero; if (!G.room || G.room.noHero || G.room.float) return; stopWalk(); const v = depthH(h.y) * 1.12 * dt * (run ? 1.9 : 1), [x, y] = clampPoly(G.room.walk, h.x + vx * v, h.y + vy * v * .75);
-  h.x = x; h.y = y; h.pose = null; h.dir = Math.abs(vx) * 1.25 > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : (vy > 0 ? 'f' : 'b'); h.phase += dt * (run ? 17 : 10.5); h.drive = G.time; const st = Math.floor(h.phase / 4.525); if (st !== h.st) { h.st = st; sfx('step'); }
+  h.x = x; h.y = y; h.pose = null; h.dir = Math.abs(vx) * 1.25 > Math.abs(vy) ? (vx > 0 ? 'r' : 'l') : (vy > 0 ? 'f' : 'b'); h.phase += dt * (run ? 17 : 10.5); h.drive = G.time; const st = Math.floor(h.phase / 4.115); if (st !== h.st) { h.st = st; sfx('step'); }
 }
 function faceTo(x) { const h = G.hero; if (Math.abs(x - h.x) > 30) h.dir = x > h.x ? 'r' : 'l'; }
 
@@ -259,14 +259,14 @@ function drawHero() {
   const fl = h.dir === 'l', sc = n => hh * (HK[n] || 1); const br = { sy: 1 + Math.sin(G.time * 2) * .006, id: 'G', parle: talking }, e = ennui(h, talking || G.busy || h.walk || h.pose || G.choosing || G.time - (h.drive || -9) < .2 || G.room.float);
   if (G.room.float) { const y = h.y + Math.sin(G.time * .9) * 16, r = Math.sin(G.time * .5) * .07; if (filme('hero', h.pose === 'shock' ? 'fc' : talking ? 'fp' : 'fr', h.x, y, hh, false, { id: 'G', rot: r })) return; drawFrame('hero_float', talking ? (Math.floor(G.time * 6) % 2 ? 1 : 0) : h.pose === 'shock' ? 2 : 0, h.x, y, hh, false, { rot: r, id: 'G', parle: talking }); return; }
   if (filmeHeros(h, hh, talking)) return;
-  if (h.walk || G.time - (h.drive || -9) < .09) { if (h.dir === 'l' || h.dir === 'r') return drawFrame('hero_walk', Math.floor(h.phase) % 8, h.x, h.y, sc('walk'), fl); const b = h.dir === 'b' ? 'hero_back' : 'hero_front'; const p = Math.floor(h.phase * .62) % 4; return drawFrame(b, p, h.x, h.y, sc(h.dir === 'b' ? 'back' : 'front'), false); }
+  if (h.walk || G.time - (h.drive || -9) < .09) { if (h.dir === 'l' || h.dir === 'r') return drawFrame('hero_walk', Math.floor(h.phase * 1.458) % 12, h.x, h.y, sc('walk'), fl); const b = h.dir === 'b' ? 'hero_back' : 'hero_front'; const p = Math.floor(h.phase * .62) % 4; return drawFrame(b, p, h.x, h.y, sc(h.dir === 'b' ? 'back' : 'front'), false); }
   const P = { reach: 1, crouch: 2, shock: 3, shrug: 4 }; if (h.pose && h.pose in P) return drawFrame('hero_acts', P[h.pose], h.x, h.y, sc('acts'), fl && P[h.pose] < 3, br);
   if (e === 'shrug') return drawFrame('hero_acts', 4, h.x, h.y, sc('acts'), false, br); if (e) return drawFrame('hero_seed', 2, h.x, h.y, sc('seed'), e === 'l', br);
   if (h.dir === 'b' && !talking) return drawFrame('hero_seed', 3, h.x, h.y, sc('seed'), false, br);
   if (h.dir === 'l' || h.dir === 'r') { if (talking && tf) return drawFrame('hero_acts', 0, h.x, h.y, sc('acts'), fl, br); return drawFrame('hero_seed', 2, h.x, h.y, sc('seed'), fl, br); }
   drawFrame('hero_seed', talking && tf ? 1 : 0, h.x, h.y, sc('seed'), false, br);
 }
-let HK = { walk: .891, front: .994, back: .987, acts: .99, seed: 1 };
+let HK = { walk: .973, front: .994, back: .987, acts: .99, seed: 1 };
 /* effets d'ambiance */
 let parts = [];
 function fxInit(r) { parts = []; for (const f of r.fx || []) { if (f[0] === 'dust') for (let i = 0; i < (f[1] || 26); i++) parts.push({ k: 'dust', x: Math.random() * W, y: Math.random() * 850, v: .2 + Math.random() * .5, p: Math.random() * 9, c: f[2] || '255,235,190' }); if (f[0] === 'snow') for (let i = 0; i < 110; i++) parts.push({ k: 'snow', x: Math.random() * W, y: Math.random() * H, v: 40 + Math.random() * 90, s: 1.5 + Math.random() * 3.5, p: Math.random() * 9 }); if (f[0] === 'sand') for (let i = 0; i < 70; i++) parts.push({ k: 'sand', x: Math.random() * W, y: 500 + Math.random() * 400, v: 200 + Math.random() * 300 }); if (f[0] === 'steam') for (let i = 0; i < 9; i++) parts.push({ k: 'steam', x: f[1], y: f[2], x0: f[1], y0: f[2], a: i / 9, c: f[3] || '220,230,240' }); if (f[0] === 'ember') for (let i = 0; i < 16; i++) parts.push({ k: 'ember', x0: f[1], y0: f[2], a: i / 16, p: Math.random() * 9 }); } }
