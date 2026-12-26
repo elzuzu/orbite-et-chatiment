@@ -57,6 +57,8 @@ function boJoue(nom) { boStop(BO[nom].une ? .35 : 1.2); const d = BO[nom], q = b
 function boStop(s = 1.2) { const p = boCur; if (!p) return; if (p.d.b) boPos[p.nom] = p.e.currentTime; p.but = 0; p.v = 1 / s; boCur = null; }
 function boTemps(nom) { return boCur && boCur.nom === nom && !boCur.e.paused && boCur.e.currentTime > 0 ? boCur.e.currentTime : null; }
 let boDer = 0;
+/* la reprise joue encore muette : on la recale sur la fin de boucle en jouant sur sa vitesse, ce qui coûte 25 ms ; deux passes, la seconde rattrape ce que la première a manqué */
+function boCale(p, s, seuil) { const k = (p.e.currentTime - p.d.b) - (s.e.currentTime - p.d.a), q = .5; if (Math.abs(k) < seuil || Math.abs(k) > .3) return; const t0 = performance.now(), v = (k + .034) / q; s.e.playbackRate = 1 + v; setTimeout(() => { s.e.playbackRate = 1; }, q * 1000 - (performance.now() - t0)); }
 function boTic() {
   const now = performance.now(), dt = Math.min(.2, (now - boDer) / 1000); boDer = now;
   VX.duck += ((VX.cur ? .55 : 1) - VX.duck) * Math.min(1, dt * 7);   /* la musique s'efface un peu quand on parle */
@@ -65,7 +67,7 @@ function boTic() {
   if (d.b) {
     if (!p.suite && t > d.b - 8) p.suite = boPiste(p.nom, d.a - 2.4); const s = p.suite; if (!s) return;
     if (!s.on && t >= d.b - 2.4) { s.on = 1; s.but = 0; s.att = 1; boL.push(s); boLance(s); }
-    else if (s.on === 1 && t >= d.b - 1.4) { s.on = 2; const k = (p.e.currentTime - d.b) - (s.e.currentTime - d.a); if (Math.abs(k) > .012 && Math.abs(k) < .3) { s.e.playbackRate = 1 + (k + .025) / .6; setTimeout(() => { s.e.playbackRate = 1; }, 600); } }   /* encore muette : on la recale en jouant sur sa vitesse (qui coûte elle-même 25 ms) */
+    else if (s.on === 1 && t >= d.b - 1.5 || s.on === 2 && t >= d.b - .7) boCale(p, s, s.on++ < 2 ? .012 : .024);
     if (s.on && t >= d.b - .03) { s.att = 0; s.but = 1; s.v = 12; p.but = 0; p.v = 2.5; boCur = s; }
   } else if (!d.une && p.e.ended) { p.e.currentTime = 0; boLance(p); }
 }
