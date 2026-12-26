@@ -225,6 +225,7 @@ async function perform1(verb, t, item, o) {
 }
 async function perform2(verb, t, item) {
   const obj = isItem(t), key = (obj ? 'inv' : G.s.room) + '.' + t.id + '.' + verb, top = G.top; G.top = false;
+  // regarder se fait de loin, sauf si le regard fouille, ouvre ou lit quelque chose (near) : tout le reste demande d'y aller
   if (!obj && !(verb === 'look' && !t.near)) { const at = targetAt(t); if (at) { G.approach = top; const ok = await walkTo(at[0], at[1], at[2]); G.approach = false; if (!ok) return; } } else if (!obj) { const r = rectOf(t); if (r) faceTo(r[0] + r[2] / 2); }
   if (item) {
     if (obj) { const c = COMBOS[item + '+' + t.id]; if (c) return run(c, key + item); return g(pick1(FAIL.combo)); }
@@ -350,7 +351,7 @@ function frame(ts) {
   cx.translate(-G.cam, 0); const bg = decor(G.room.bg, G.room.filter); etatsAvance(dt); if (bg.ok) { cx.drawImage(bg, 0, 0, roomW(), H); etatsDessine(cx); } else { cx.fillStyle = '#223'; cx.fillRect(0, 0, W, H); }
   if (G.room.glitch && Math.random() < .25 && bg.ok) for (let i = 0; i < 5; i++) { const y = Math.random() * H, h = 8 + Math.random() * 40; const q = cx.canvas, k = q.height / H; cx.drawImage(q, 0, y * k, q.width, h * k, G.cam + (Math.random() - .5) * 120, y, W, h); }
   const ent = []; etatsDevant(ent); for (const k in G.room.props) { const p = G.room.props[k]; if (vis(p) && p.img) ent.push([p.z || p.y, () => { const i = img(p.img), r = rectOf(p); if (i.ok) cx.drawImage(i, r[0], r[1], r[2], r[3]); }]); }
-  for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.y, drawHero]); for (const f of G.room.fg || []) if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); f.p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.clip(); cx.drawImage(bg, 0, 0, roomW(), H); etatsDessine(cx); cx.restore(); }]); ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
+  for (const src of [G.room.actors, G.tmpActors]) for (const k in src) { const a = src[k]; if (vis(a)) ent.push([a.z || a.y, () => drawActor(a)]); } ent.push([G.hero.y, drawHero]); for (const f of G.room.fg || []) if (bg.ok) ent.push([f.z, () => { cx.save(); cx.beginPath(); for (const p of [f.p, ...(f.t || [])]) { p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); } cx.clip('evenodd'); cx.drawImage(bg, 0, 0, roomW(), H); etatsDessine(cx); cx.restore(); }]); ent.sort((a, b) => a[0] - b[0]); for (const e of ent) e[1]();
   if (G.room.draw) G.room.draw(cx); drawFx(dt);
   if (G.quiz) drawCarte();
   if (G.showHS && !G.busy) { for (const t of targets()) { const r = rectOf(t); cx.font = 'bold 24px ' + FONT; cx.textAlign = 'center'; cx.fillStyle = t.exit ? '#ffd24a' : '#7ff'; cx.beginPath(); cx.arc(r[0] + r[2] / 2, r[1] + r[3] / 2, 9, 0, 7); cx.fill(); txt(nameOf(t), r[0] + r[2] / 2, r[1] + r[3] / 2 - 18, t.exit ? '#ffd24a' : '#bff'); } }

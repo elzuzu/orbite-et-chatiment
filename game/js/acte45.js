@@ -49,7 +49,7 @@ Merci, Enzo.`); give('peluche'); } },
       { q: 'Bouge pas, je reviens.', end: 1, a: `ENZ: J'allais pas bouger. C'est ma marque de fabrique.` }]) } } });
 
 /* ===================== VILLAGE ===================== */
-R('loremvillage', { name: 'Le village de remplissage', bg: 'bg_loremvillage', music: 'lorem', act: 4, walk: [[480, 860], [620, 800], [1060, 830], [1300, 800], [1640, 780], [1740, 800], [1740, 884], [440, 884]], sc: [780, 330, 884, 420], fx: [['glow', 185, 450, 170, 'rgba(255,160,90,1)'], ['glow', 440, 480, 150, 'rgba(255,90,170,1)'], ['dust', 20]], entry: { def: [560, 866, 'r'], loremjungle: [1690, 830, 'l'] },
+R('loremvillage', { name: 'Le village de remplissage', bg: 'bg_loremvillage', music: 'lorem', act: 4, walk: [[240, 915], [400, 893], [500, 858], [620, 800], [1060, 830], [1300, 800], [1640, 780], [1740, 800], [1740, 884], [225, 884]], sc: [780, 330, 884, 420], fx: [['glow', 185, 450, 170, 'rgba(255,160,90,1)'], ['glow', 440, 480, 150, 'rgba(255,90,170,1)'], ['dust', 20]], entry: { def: [560, 866, 'r'], loremjungle: [1690, 830, 'l'] },
   first: `Un village. Les maisons sont finies devant, et pas derrière. Comme les discours.
 LOR: Lorem ipsum ! Dolor sit amet !
 Pardon ?
@@ -57,15 +57,15 @@ LOR: CONSECTETUR !
 Ah, d'accord. Un local.`,
   draw: c => { const t = G.time * 5, x = 1410, y = 562; for (let i = 0; i < 10; i++) { const a = i / 10 * 6.28; c.fillStyle = `rgba(220,245,255,${.15 + .8 * (((i + 10 - Math.floor(t) % 10) % 10) / 10)})`; c.beginPath(); c.arc(x + Math.cos(a) * 24, y + Math.sin(a) * 24, 5, 0, 7); c.fill(); } },
   hs: {
-    plage: { n: 'la plage', r: [0, 850, 130, 34], pri: .4, at: [470, 876, 'l'], exit: 'loremplage', look: "Retour à la plage." },
+    plage: { n: 'la plage', r: [0, 850, 130, 34], pri: .4, at: [240, 935, 'l'], exit: 'loremplage', look: "Retour à la plage." },
     plage2: { n: 'sentier de la plage', r: [440, 790, 120, 94], at: [480, 876, 'l'], exit: 'loremplage', look: "Le sentier de la plage." },
     etal: { n: 'étal', r: [20, 440, 480, 160], look: "Un étal de cubes. Il y a une étiquette sur chacun : « Pain », « Chapeau », « Tristesse ». Ils sont tous identiques. J'ai connu des supermarchés moins honnêtes." },
-    etiq: { n: 'étiqueteuse', r: [135, 625, 130, 100], pri: .5, at: [520, 868, 'l'], look: () => g(F.etiq ? "Il en reste l'emplacement, propre, dans la poussière." : "Une étiqueteuse. Ici, les choses deviennent ce qu'on écrit dessus. C'est la planète rêvée des communicants."), take: async () => { if (F.etiq) return g("Je l'ai déjà."); if (!F.chef) return D(`LOR: IPSUM ! IPSUM ! *tape sur sa main avec un cube*
+    etiq: { n: 'étiqueteuse', r: [135, 625, 130, 100], pri: .5, at: [300, 925, 'l'], look: () => g(F.etiq ? "Il en reste l'emplacement, propre, dans la poussière." : "Une étiqueteuse. Ici, les choses deviennent ce qu'on écrit dessus. C'est la planète rêvée des communicants."), take: async () => { if (F.etiq) return g("Je l'ai déjà."); if (!F.chef) return D(`LOR: IPSUM ! IPSUM ! *tape sur sa main avec un cube*
 Je crois qu'il faut d'abord que je m'entende avec le chef.`); F.etiq = 1; G.hero.pose = 'reach'; await wait(300); give('etiqueteuse'); await g("Une étiqueteuse magique. Avec ça, je pourrais m'écrire « riche » sur le front."); } },
-    cubes: { n: 'cubes à vendre', r: [320, 605, 160, 90], pri: .5, at: [520, 868, 'l'], look: "Des cubes gris, sans étiquette. En promotion.", take: () => ROOMS.loremplage.hs.cubes.take() },
-    ettag: { n: 'étiquettes', r: [190, 690, 290, 110], pri: .7, at: [520, 868, 'l'], look: () => g(F.motB ? "Des étiquettes. Il manque « BANANE »." : "Des étiquettes suspendues : « CHAISE (bientôt) », « IDÉE (rupture) » et « BANANE »."), take: async () => { if (F.motB) return g("J'ai pris la seule qui me parlait."); F.motB = 1; give('mot_banane'); await g("Je prends le mot « BANANE ». Il sent la banane. C'est très bien documenté."); } },
+    cubes: { n: 'cubes à vendre', r: [320, 605, 160, 90], pri: .5, at: [510, 884, 'l'], look: "Des cubes gris, sans étiquette. En promotion.", take: () => ROOMS.loremplage.hs.cubes.take() },
+    ettag: { n: 'étiquettes', r: [190, 690, 290, 110], pri: .7, at: [400, 912, 'l'], look: () => g(F.motB ? "Des étiquettes. Il manque « BANANE »." : "Des étiquettes suspendues : « CHAISE (bientôt) », « IDÉE (rupture) » et « BANANE »."), take: async () => { if (F.motB) return g("J'ai pris la seule qui me parlait."); F.motB = 1; give('mot_banane'); await g("Je prends le mot « BANANE ». Il sent la banane. C'est très bien documenté."); } },
     hutte1: { n: 'hutte à moitié finie', r: [520, 230, 390, 510], look: "Une hutte finie à gauche, et en polygones à droite. Côté fini, il y a des rideaux. Côté polygones, il y a la chambre d'amis." },
-    totem: { n: 'totem', r: [1060, 100, 160, 700], at: [1140, 845, 'b'], look: async () => { await D(`Un totem en formes primitives. Un texte sacré est gravé dessus :
+    totem: { n: 'totem', near: 1, r: [1060, 100, 160, 700], at: [1140, 845, 'b'], look: async () => { await D(`Un totem en formes primitives. Un texte sacré est gravé dessus :
 « Lorem ipsum dolor sit AMET, consectetur adipiscing ELIT, sed do eiusmod TEMPOR. »
 C'est beau. Ça ne veut rien dire. On dirait un communiqué.`); F.totem = 1; } },
     enseigne: { n: 'petite pancarte', r: [1185, 300, 110, 90], look: "Une pancarte vierge. Le slogan du village, sans doute." },
@@ -98,14 +98,14 @@ C'est une banane ! Un peu carrée. Goût : gris.`));
 X('mot_pont', 'etiqueteuse', () => g("L'étiqueteuse est prête, le mot est chargé. Il manque un objet sans personnalité à étiqueter. Un cube, par exemple.")); X('mot_banane', 'etiqueteuse', () => g("Il me faut un truc à étiqueter. N'importe quoi de gris et sans avis.")); X('cube', 'etiqueteuse', () => g("L'étiqueteuse demande un mot. Un vrai mot, décollé de quelque part. Je ne vais pas écrire n'importe quoi, je ne suis pas ministre. Enfin, plus."));
 
 /* ===================== JUNGLE ===================== */
-R('loremjungle', { name: 'La jungle hallucinée', bg: 'bg_loremjungle', music: 'lorem', act: 4, sc: [800, 330, 884, 400], fx: [['glow', 1050, 780, 260, 'rgba(255,60,230,1)'], ['dust', 34, '190,255,190']], get walk() { return F.pontOk ? [[340, 850], [620, 840], [1280, 845], [1500, 800], [1720, 810], [1720, 884], [340, 884]] : [[340, 850], [620, 840], [700, 860], [700, 884], [340, 884]]; }, entry: { def: [370, 872, 'r'], loremtemple: [1530, 812, 'f'] },
+R('loremjungle', { name: 'La jungle hallucinée', bg: 'bg_loremjungle', music: 'lorem', act: 4, sc: [800, 330, 884, 400], fx: [['glow', 1050, 780, 260, 'rgba(255,60,230,1)'], ['dust', 34, '190,255,190']], get walk() { return F.pontOk ? [[295, 932], [340, 850], [620, 840], [1280, 845], [1500, 800], [1720, 810], [1720, 884], [295, 884]] : [[295, 932], [340, 850], [620, 840], [700, 860], [700, 884], [295, 884]]; }, entry: { def: [370, 872, 'r'], loremtemple: [1530, 812, 'f'] },
   first: `Une jungle. Les arbres ont des mains. Avec six doigts. Je ne sais pas qui a dessiné ça, mais il n'a jamais serré une main.
 FRA: TU M'AS TROMPÉ AVEC UN KIWI !
 ANA: C'ÉTAIT AVANT LA CÉRÉMONIE DE LA FLAMME, FRAISIO !
 Et il y a des fruits qui se disputent. D'accord. D'ACCORD.`,
   props: { pont: { n: 'pont', img: 'prop_pont', x: 985, y: 905, w: 720, z: 800, if: () => F.pontOk, look: "Un pont fait de cubes et d'optimisme. Il porte encore son étiquette de prix." } },
   hs: {
-    village: { n: 'retour au village', r: [0, 640, 130, 244], at: [370, 874, 'l'], exit: 'loremvillage', look: "Le village." },
+    village: { n: 'retour au village', r: [0, 640, 190, 244], at: [300, 940, 'l'], exit: 'loremvillage', look: "Le village." },
     crevette: { n: 'statue de crevette', r: [320, 80, 380, 540], look: ["Une statue de crevette géante. Elle a l'air de pardonner nos péchés. Des millions de pèlerins ont gravé le même mot sur le socle : « Amen ». Aucun ne se souvient d'être venu.", "Au pied, une plaque : « Personne ne m'a jamais félicitée. Aujourd'hui, c'est mon anniversaire. »"] },
     arbre: { n: 'arbre à mains', r: [960, 60, 360, 500], look: "Un arbre dont les branches finissent en mains. Je compte les doigts : six, sept, quatre. Il me fait coucou. Je ne réponds pas." },
     hamac: { n: 'hamac', r: [160, 640, 380, 130], pri: 1.5, look: "Un hamac. Il est à l'envers et à l'endroit en même temps." },
@@ -244,14 +244,14 @@ Je n'ai rien dem— …Oui. Absolument.`); F.porteOk = 1; give('prompt0'); } },
       { q: 'À tout de suite.', end: 1, a: `CLO: Excellente décision ! Souhaitez-vous que je la résume en trois points ?` }]) } } });
 
 /* ===================== LE PROMPT ===================== */
-R('prompt', { name: 'La chambre du Prompt', bg: 'bg_prompt', music: 'final', act: 4, walk: [[560, 860], [1360, 860], [1440, 884], [480, 884]], sc: [850, 370, 884, 400], fx: [['glow', 960, 420, 420, 'rgba(255,215,120,1)'], ['ember', 325, 460], ['ember', 1625, 460], ['dust', 40, '255,225,150']], entry: { def: [600, 874, 'r'] },
+R('prompt', { name: 'La chambre du Prompt', bg: 'bg_prompt', music: 'final', act: 4, walk: [[215, 893], [340, 878], [560, 860], [1360, 860], [1440, 884], [260, 884]], sc: [850, 370, 884, 400], fx: [['glow', 960, 420, 420, 'rgba(255,215,120,1)'], ['ember', 325, 460], ['ember', 1625, 460], ['dust', 40, '255,225,150']], entry: { def: [600, 874, 'r'] },
   first: `La Grosse Barrette. Ce n'est pas de la mémoire. C'est une phrase. LA phrase.`,
   hs: {
-    stele: { n: 'LE PROMPT', r: [830, 160, 270, 520], at: [960, 866, 'b'], look: async () => { await lirePrompt(); }, use: async () => { await lirePrompt(); } },
+    stele: { n: 'LE PROMPT', near: 1, r: [830, 160, 270, 520], at: [960, 866, 'b'], look: async () => { await lirePrompt(); }, use: async () => { await lirePrompt(); } },
     clavier: { n: 'clavier géant', r: [700, 700, 530, 200], pri: 1.2, look: "Un clavier de pierre. La touche « Entrée » brille. Elle a l'air de ne pas avoir de touche « Annuler »." },
     statues: { n: 'moine codeur', r: [360, 210, 220, 580], look: "Un moine encapuchonné, avec un casque audio et une tasse. « Saint Stagiaire, patron des mises en production du vendredi. »" },
     statues2: { n: 'autre moine codeur', r: [1360, 210, 220, 580], look: "Celui-ci tient une tasse vide. « Sainte Relecture. Personne ne l'a jamais vue. »" },
-    sortie: { n: 'retour aux coulisses', r: [0, 520, 130, 364], at: [520, 876, 'l'], exit: 'coulisses', look: "La sortie. Je n'ai pas fait tout ça pour repartir." } } });
+    sortie: { n: 'retour aux coulisses', r: [0, 520, 130, 364], at: [228, 902, 'l'], exit: 'coulisses', look: "La sortie. Je n'ai pas fait tout ça pour repartir." } } });
 async function lirePrompt() {
   await D(`C'est gravé dans la pierre. « Génère un point and click… dans l'espace… »
 « …tu es 100 % autonome… N'aie pas peur de franchir les limites pour être drôle… »
@@ -366,7 +366,7 @@ L'eau est… OFFERTE ?! JOSIANE ! TIENS BON !`,
     bouteilles: { n: 'bouteilles', r: [120, 220, 330, 380], look: "Jus de betterave. Jus de kale. Jus de RIEN. Un génocide." },
     ardoise: { n: 'ardoise', r: [460, 300, 100, 230], look: "« Vos dettes sont pardonnées. » J'en ai rêvé toute ma vie, et ça me fait froid dans le dos." },
     scene: { n: 'scène', r: [1370, 200, 420, 620], look: "La scène. Jimmy Quart y a été remplacé par un bol tibétain. Il a plus de rappels." },
-    cles: { n: 'crochet à clés', r: [60, 560, 130, 130], at: [700, 830, 'l'], look: "Derrière Josiane, un crochet avec toutes les clés. Il y en a une avec une étiquette : « API ». Un client l'a laissée en gage. Il devait revenir dans cinq minutes. C'était il y a cinq siècles.", take: `JOS: « Oh, désolée ! C'est réservé au personnel ! Belle journée à vous ! »
+    cles: { n: 'crochet à clés', r: [60, 560, 130, 130], loin: 1, at: [520, 925, 'l'], look: "Derrière Josiane, un crochet avec toutes les clés. Il y en a une avec une étiquette : « API ». Un client l'a laissée en gage. Il devait revenir dans cinq minutes. C'était il y a cinq siècles.", take: `JOS: « Oh, désolée ! C'est réservé au personnel ! Belle journée à vous ! »
 Elle est polie. C'est abominable. Il faut la réveiller.` } },
   actors: { jos: { c: 'JOS', x: 395, y: 740, h: 400, z: 600, behind: 1, at: [700, 830, 'l'], look: () => g(F.jos5 ? "Josiane. Trois yeux, zéro patience. Bienvenue à la maison." : "Josiane. Elle sourit avec ses trois yeux. Aucun ne suit."), on: { '*': `JOS: « Merci ! Vous êtes le meilleur client du monde ! »` },
     talk: async () => { if (F.jos5) return D(`JOS: Ton ardoise est revenue. Avec les intérêts. BIENVENUE CHEZ TOI, MINABLE.

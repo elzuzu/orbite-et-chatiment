@@ -167,6 +167,7 @@ Les tests jouent vraiment au jeu :
 ```sh
 node tests/solution.js 1 c      # une partie complète, du câble à l'épilogue
 node tests/chemins.js 0 1       # aucun trajet ne traverse un meuble, et on peut atteindre chaque objet
+node tests/portee.js            # le héros va au contact de chaque objet avant d'agir, rien ne se prend de loin
 node tests/etats.js             # chaque objet pris disparaît, chaque porte a son image ouverte
 node tests/fuzz.js              # toutes les actions et tous les objets, partout
 node tests/monkey.js 7          # un joueur qui clique au hasard jusqu'à la fin

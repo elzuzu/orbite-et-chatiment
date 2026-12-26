@@ -37,7 +37,7 @@ if (!HEADLESS) UI = (() => {
   async function clicScene(dbl, droite) {
     if (performance.now() - passe < 260) return;
     const t = G.pad && focusT ? focusT : hit(mx, my), h = G.hero; sol = false; if (sacOn) { sac(false); if (!t && !G.held) return; }
-    if (G.approach) { const c = G.cur; stopWalk(); await c; } if (G.busy) return;
+    if (G.approach) { const c = G.cur; stopWalk(); await c; if (G.pad && t) focusT = t; } if (G.busy) return; // à la manette, insister pendant la marche garde la même cible
     if (G.held) { const it = G.held; poser(); if (t && !(t.exit && !t.on)) return perform('use', t, it); return; }
     if (!t) { if (droite) return; sol = true; solT = 0; walkTo(mx + G.cam, my); if (dbl) h.run = true; return; }
     const A = actes(t), v = droite && A[1] || A[0]; if (!v) return; stopWalk(); G.hover = null; const p = perform(v, t, null, { vite: dbl && v === 'go' }); if (dbl) h.run = true; await p; survol();

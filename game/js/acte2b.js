@@ -45,7 +45,7 @@ PAT: Assez forte pour couvrir onze mille personnes qui soupirent.` },
       { q: 'Bon courage.', end: 1, a: `PAT: Merci. Je vous garde la place ? Non, je plaisante. JAMAIS.` }]) } } });
 
 /* ===================== LE VILLAGE ===================== */
-R('filevillage', { name: 'Village de la File', bg: 'bg_filevillage', music: 'file', act: 2, walk: [[560, 800], [860, 830], [1440, 850], [1500, 884], [600, 884]], sc: [790, 270, 884, 350], fg: [[[834, 870], [852, 870], [852, 1040], [834, 1040]], rond(841, 868, 13, 13), rond(842, 882, 17, 8), rond(843, 1038, 40, 16), [[640, 985], [700, 962], [760, 930], [800, 895], [826, 885], [826, 900], [780, 935], [720, 975], [660, 1000], [640, 1003]], [[856, 886], [880, 893], [920, 918], [970, 932], [1040, 930], [1100, 918], [1140, 912], [1140, 932], [1100, 936], [1040, 948], [980, 950], [920, 938], [880, 915], [858, 900]], [[1145, 900], [1166, 900], [1166, 1080], [1145, 1080]], rond(1154, 903, 13, 13), rond(1155, 918, 19, 8), [[1170, 912], [1200, 917], [1280, 922], [1350, 908], [1420, 880], [1480, 850], [1494, 862], [1440, 895], [1370, 926], [1290, 942], [1200, 936], [1170, 929]], [[1498, 845], [1518, 845], [1518, 995], [1498, 995]], rond(1508, 836, 13, 13), rond(1508, 994, 38, 14)].map(p => ({ z: 990, p })), fx: [['snow'], ['ember', 352, 800], ['glow', 352, 760, 230, 'rgba(255,150,60,1)'], ['glow', 1048, 320, 190, 'rgba(210,140,255,1)']], entry: { def: [620, 860, 'r'], filetete: [1450, 866, 'l'] },
+R('filevillage', { name: 'Village de la File', bg: 'bg_filevillage', music: 'file', act: 2, walk: [[150, 773], [285, 773], [320, 750], [580, 750], [640, 806], [860, 830], [1440, 850], [1500, 884], [600, 884], [560, 800], [552, 787], [150, 787]], sc: [790, 270, 884, 350], fg: [[[834, 870], [852, 870], [852, 1040], [834, 1040]], rond(841, 868, 13, 13), rond(842, 882, 17, 8), rond(843, 1038, 40, 16), [[640, 985], [700, 962], [760, 930], [800, 895], [826, 885], [826, 900], [780, 935], [720, 975], [660, 1000], [640, 1003]], [[856, 886], [880, 893], [920, 918], [970, 932], [1040, 930], [1100, 918], [1140, 912], [1140, 932], [1100, 936], [1040, 948], [980, 950], [920, 938], [880, 915], [858, 900]], [[1145, 900], [1166, 900], [1166, 1080], [1145, 1080]], rond(1154, 903, 13, 13), rond(1155, 918, 19, 8), [[1170, 912], [1200, 917], [1280, 922], [1350, 908], [1420, 880], [1480, 850], [1494, 862], [1440, 895], [1370, 926], [1290, 942], [1200, 936], [1170, 929]], [[1498, 845], [1518, 845], [1518, 995], [1498, 995]], rond(1508, 836, 13, 13), rond(1508, 994, 38, 14)].map(p => ({ z: 990, p })), fx: [['snow'], ['ember', 352, 800], ['glow', 352, 760, 230, 'rgba(255,150,60,1)'], ['glow', 1048, 320, 190, 'rgba(210,140,255,1)']], entry: { def: [620, 860, 'r'], filetete: [1450, 866, 'l'] },
   first: `Ils ont construit un village. DANS la file. Avec une école, une église et sûrement un syndic.
 PER: Bienvenue, voyageur ! Il est sorti ?
 Qui ça ?
@@ -53,10 +53,10 @@ PER: Le sept !
 Non.
 PER: Loué soit Son report !`,
   hs: {
-    retour: { n: 'le bout de la file', r: [0, 640, 130, 244], at: [580, 868, 'l'], exit: 'filefin', look: "Par là, le bout de la file. Et mon vaisseau." },
+    retour: { n: 'le bout de la file', r: [0, 640, 130, 244], at: [175, 782, 'l'], exit: 'filefin', look: "Par là, le bout de la file. Et mon vaisseau." },
     ecole: { n: 'école de la File', r: [120, 270, 400, 240], look: "L'école. Au programme : patience, patience appliquée, et histoire des reports." },
     tableau: { n: 'tableau noir', r: [150, 520, 140, 120], look: ["Le problème du jour : « Un train part à 8 h. Combien de personnes l'attendent depuis la veille ? »", "Et la dictée : « Nous sommes ravis d'annoncer que la sortie est repoussée, afin de vous offrir la meilleure expérience possible. »"] },
-    livres: { n: 'bibliothèque', r: [420, 515, 130, 200], at: [590, 815, 'l'], look: "La bibliothèque du village. Un seul sujet : la bande-annonce. 412 tomes.", take: async () => { if (F.livre) return g("Un tome de 900 pages, ça suffit. J'ai déjà un dos."); F.livre = 1; G.hero.pose = 'reach'; await wait(300); give('livre'); await D(`DOY: Prends, mon petit ! Celui-là, tout le monde l'a lu. Le héros respire à la seconde 12. C'est de là que vient notre calendrier.
+    livres: { n: 'bibliothèque', r: [420, 515, 130, 200], at: [565, 770, 'l'], look: "La bibliothèque du village. Un seul sujet : la bande-annonce. 412 tomes.", take: async () => { if (F.livre) return g("Un tome de 900 pages, ça suffit. J'ai déjà un dos."); F.livre = 1; G.hero.pose = 'reach'; await wait(300); give('livre'); await D(`DOY: Prends, mon petit ! Celui-là, tout le monde l'a lu. Le héros respire à la seconde 12. C'est de là que vient notre calendrier.
 Il n'y a pas d'auteur sur la couverture ?
 DOY: Ils se sont battus pour la place du nom. Alors on a laissé vide. Tu peux y mettre qui tu veux, va.`); } },
     feu: { n: 'brasero', r: [280, 690, 150, 250], look: "Un feu de cartons d'emballage. Ils brûlent les précommandes périmées." },
@@ -182,7 +182,7 @@ X('boite', 'galette', async () => { await D(`Une boîte sans galette. Une galett
 Clic. C'est parfaitement la bonne taille. Dieu existe, et il est breton.`); lose('boite', 'galette'); give('boite2'); });
 
 /* ===================== CAMPING : ACCUEIL ===================== */
-R('campaccueil', { name: 'Camping des Sables Mouvants', bg: 'bg_campaccueil', music: 'camping', act: 2, walk: [[560, 830], [1180, 800], [1500, 810], [1760, 830], [1780, 884], [520, 884]], sc: [790, 360, 884, 440], fx: [['sand'], ['steam', 880, 540, '90,80,80'], ['glow', 1290, 580, 170, 'rgba(120,255,240,1)'], ['dust', 14]], entry: { def: [1000, 870, 'l'], camppiscine: [960, 815, 'f'], campdune: [1740, 850, 'l'], campmobil: [1520, 830, 'f'] },
+R('campaccueil', { name: 'Camping des Sables Mouvants', bg: 'bg_campaccueil', music: 'camping', act: 2, walk: [[165, 873], [250, 873], [330, 893], [470, 877], [560, 830], [1180, 800], [1500, 810], [1760, 830], [1780, 884], [230, 884]], sc: [790, 360, 884, 440], fx: [['sand'], ['steam', 880, 540, '90,80,80'], ['glow', 1290, 580, 170, 'rgba(120,255,240,1)'], ['dust', 14]], entry: { def: [1000, 870, 'l'], camppiscine: [960, 815, 'f'], campdune: [1740, 850, 'l'], campmobil: [1520, 830, 'f'] },
   first: `Arrakech, camping des Sables Mouvants. Quatre étoiles. Trois sont tombées.
 SIM: Bonjour mon grand ! T'es tout maigre ! T'as mangé ? T'as pas mangé. Ça se voit. T'as une tête de chips.`,
   hs: {
@@ -207,7 +207,7 @@ AV: Je préviens. C'est mon métier.`); give('peluche'); }, piece: "Elle n'accep
     dunes: { n: 'chemin des dunes', r: [1770, 500, 150, 384], at: [1755, 850, 'r'], exit: 'campdune', look: "Le chemin des dunes. Un panneau dit : « Baignade interdite. Se faire manger : toléré. »" },
     piscine: { n: 'piscine et boulodrome', r: [775, 230, 400, 300], at: [960, 810, 'b'], exit: 'camppiscine', look: "Sous le portique, on accède à la piscine et au boulodrome." },
     ciel: { n: 'soleils', r: [1230, 70, 330, 230], look: "Deux soleils. Donc deux fois plus de coups de soleil, et une crème solaire indice « non »." },
-    vaisseau: { n: 'parking (vaisseau)', r: [0, 560, 100, 324], at: [560, 875, 'l'], exit: 'cockpit', look: "Le parking. Le Découvert Autorisé est garé à l'ombre d'une caravane." } },
+    vaisseau: { n: 'parking (vaisseau)', r: [0, 560, 100, 324], at: [185, 879, 'l'], exit: 'cockpit', look: "Le parking. Le Découvert Autorisé est garé à l'ombre d'une caravane." } },
   actors: { sim: { c: 'SIM', x: 760, y: 862, look: "Simone Bulle, gérante du camping. Elle a mis au monde le pire spectre de la galaxie. Elle trouve qu'il ne mange pas assez.",
     on: { trophee: async () => { await D(`SIM: MON COCHONNET ! Tu l'as retrouvé !
 Dans un ver.
@@ -227,7 +227,7 @@ SIM: Si seulement il rencontrait quelqu'un… Une jolie verte. Une jolie VER. Tu
       { q: 'À bientôt, madame Bulle.', end: 1, a: `SIM: Appelle-moi Maman. Tout le monde m'appelle Maman. Sauf Bubulle.` }]) } } });
 
 /* ===================== PISCINE & PÉTANQUE ===================== */
-R('camppiscine', { name: 'Piscine et boulodrome', bg: 'bg_camppiscine', music: 'camping', act: 2, walk: [[700, 860], [1000, 830], [1380, 815], [1760, 850], [1800, 884], [680, 884]], sc: [810, 360, 884, 430], fx: [['sand'], ['glow', 1190, 260, 320, 'rgba(255,180,90,1)'], ['dust', 14]], entry: { def: [1000, 860, 'f'] },
+R('camppiscine', { name: 'Piscine et boulodrome', bg: 'bg_camppiscine', music: 'camping', act: 2, walk: [[300, 903], [480, 900], [640, 895], [700, 860], [1000, 830], [1380, 815], [1760, 850], [1800, 884], [290, 884]], sc: [810, 360, 884, 430], fx: [['sand'], ['glow', 1190, 260, 320, 'rgba(255,180,90,1)'], ['dust', 14]], entry: { def: [1000, 860, 'f'] },
   first: `PTC: HÉÉÉÉ ! Un nouveau ! Tu tires ou tu pointes ?
 Je… livre.
 PTC: Haha ! Il est drôle ! On va le DÉTRUIRE !`,
@@ -235,7 +235,7 @@ PTC: Haha ! Il est drôle ! On va le DÉTRUIRE !`,
     piscine: { n: 'piscine', r: [440, 440, 790, 360], pri: 1.5, look: ["Une piscine hors-sol. L'eau est verte, mais d'un vert qui a une opinion.", "Sur une planète sans eau, posséder une piscine, c'est comme avoir un yacht. Surtout qu'il y a un yacht au fond."] },
     flamant: { n: 'flamant rose', r: [915, 410, 160, 150], look: "Un flamant rose gonflable. C'est le seul client du camping à avoir laissé cinq étoiles." },
     pompe: { n: 'pompe', r: [460, 680, 210, 210], look: "La pompe. Elle fait un bruit de vieux monsieur qui se lève." },
-    tuyau: { n: 'tuyau annelé', r: [60, 640, 390, 240], at: [700, 872, 'l'], look: () => g(F.tuyau ? "Il en reste neuf mètres. Neuf mètres de solitude." : "Un tuyau de piscine. Beige, annelé, souple. Vu de loin, avec un peu de rouge à lèvres et beaucoup de détresse, on dirait quelqu'un."), take: async () => { if (F.tuyau) return g("Trois mètres, c'est déjà une belle femme."); if (!F.petWin) return D(`PTC: Hé, touche pas au tuyau ! Sans filtration, la piscine devient une forêt ! Bats-moi à la pétanque, et tu prends ce que tu veux !`); F.tuyau = 1; G.hero.pose = 'crouch'; await wait(500); give('tuyau'); await D(`J'en coupe trois mètres.
+    tuyau: { n: 'tuyau annelé', r: [60, 640, 390, 240], at: [465, 915, 'l'], look: () => g(F.tuyau ? "Il en reste neuf mètres. Neuf mètres de solitude." : "Un tuyau de piscine. Beige, annelé, souple. Vu de loin, avec un peu de rouge à lèvres et beaucoup de détresse, on dirait quelqu'un."), take: async () => { if (F.tuyau) return g("Trois mètres, c'est déjà une belle femme."); if (!F.petWin) return D(`PTC: Hé, touche pas au tuyau ! Sans filtration, la piscine devient une forêt ! Bats-moi à la pétanque, et tu prends ce que tu veux !`); F.tuyau = 1; G.hero.pose = 'crouch'; await wait(500); give('tuyau'); await D(`J'en coupe trois mètres.
 PTC: Prends, prends. T'en as pour quoi faire ?
 C'est pour un ami.
 PTC: C'est TOUJOURS pour un ami.`); } },
@@ -281,7 +281,7 @@ PTC: Treize à… treize à ma MONTRE ! T'as gagné ! 4 211 victoires, et je per
 PTC: Prends l'enceinte. Prends soin d'elle. Et tiens, mon jeton porte-bonheur : apparemment, il marche plus.`); give('enceinte'); give('jeton'); await g("Me voilà avec une énorme enceinte dans les bras. Il paraît que ça change une vie."); } } } });
 
 /* ===================== DUNES ===================== */
-R('campdune', { name: 'La dune du Ver Solitaire', bg: 'bg_campdune', music: 'camping', act: 2, walk: [[430, 850], [700, 800], [1200, 800], [1420, 850], [1500, 884], [420, 884]], sc: [790, 300, 884, 390], fx: [['sand'], ['glow', 700, 350, 330, 'rgba(255,170,80,1)'], ['dust', 14]], entry: { def: [1380, 862, 'l'] }, fg: [{ z: 710, p: [[590, 610], [760, 670], [1000, 690], [1200, 660], [1370, 590], [1400, 800], [560, 800]] }],
+R('campdune', { name: 'La dune du Ver Solitaire', bg: 'bg_campdune', music: 'camping', act: 2, walk: [[430, 850], [700, 800], [1200, 800], [1420, 850], [1560, 872], [1640, 884], [420, 884]], sc: [790, 300, 884, 390], fx: [['sand'], ['glow', 700, 350, 330, 'rgba(255,170,80,1)'], ['dust', 14]], entry: { def: [1380, 862, 'l'] }, fg: [{ z: 710, p: [[590, 610], [760, 670], [1000, 690], [1200, 660], [1370, 590], [1400, 800], [560, 800]] }],
   first: `Les dunes. Un cratère. Un panneau avec un ver géant qui mange un parasol. Je sens que je vais regretter mes tongs.`,
   hs: {
     panneau: { n: 'panneau', r: [130, 260, 370, 590], look: "Un panneau : un ver, un parasol, aucune explication. En dessous, un avis : « Emplacement calme. Voisin envahissant. 2 étoiles. »" },
@@ -301,7 +301,7 @@ VER: (au loin) …J'suis pas là.` } },
     serviette: { n: 'serviette', r: [1220, 700, 350, 140], look: "Une serviette, une tong, plus de touriste. Une tranche de vie." },
     parasol: { n: 'parasol', r: [1460, 440, 340, 310], look: "Un parasol mâchouillé. Il a été recraché. Trop de polyester." },
     tong: { n: 'tong', r: [1565, 790, 120, 65], look: "Une tong gauche. La droite est en cours de digestion." },
-    camping: { n: 'retour au camping', r: [1600, 340, 320, 480], at: [1440, 868, 'r'], pri: 1.3, exit: 'campaccueil', look: "Au loin, les guirlandes du camping." } },
+    camping: { n: 'retour au camping', r: [1600, 340, 320, 480], at: [1575, 900, 'r'], pri: 1.3, exit: 'campaccueil', look: "Au loin, les guirlandes du camping." } },
   enter: async () => { if (F.verLa && !F.verOk) await appear('ver', { c: 'VER', x: 975, y: 745, h: 520, z: 700, behind: 1, at: [860, 830, 'r'], ...verDef }); } });
 const verDef = { look: "Le Ver Solitaire. Quarante mètres, douze rangées de dents et un énorme besoin de parler.", on: { veronique: () => romance(), tuyau: `VER: C'est un tuyau.
 Oui.
