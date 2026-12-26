@@ -23,11 +23,11 @@ const filmPret = (base, c) => { const p = planche(base, c); return !!(p && p.ok)
 function filmCharge(base) { if (!HEADLESS && FILM[base]) for (const c in FILM[base]) planche(base, c); }
 function filmHeros(vol) { if (!HEADLESS && FILM.hero) for (const c of vol ? [...HEROS, 'fr', 'fp'] : HEROS) planche('hero', c); }
 function filmPiece(r) { filmHeros(r.float); cine(teint(r.bg, r.filter)); for (const k in r.actors) { const a = r.actors[k], c = CHARS[a.c]; if (c && c.img) [aimg(a), ...(a.also || [])].forEach(filmCharge); } }
-/* un état par personnage à l'écran : clip courant, clip précédent (fondu court entre les deux) */
-const scenes = {}, FONDU = .13;
+/* un état par personnage à l'écran : clip courant, clip précédent (fondu court entre les deux, sauf quand le héros part, tourne ou s'arrête : coupe franche, sans fantôme) */
+const scenes = {}, FONDU = .13, MARCHE = { mc: 1, mf: 1, md: 1 };
 function scene(id, base, c) {
   const k = base + '_' + c; let s = scenes[id]; if (!s || G.time - s.vu > .5) s = scenes[id] = { k, base, c, t0: G.time - 5 * graine(id), av: null, vu: 0 };
-  if (s.k !== k) { s.av = { base: s.base, c: s.c, i: s.i || 0, t: G.time }; s.k = k; s.base = base; s.c = c; s.t0 = G.time; } s.vu = G.time; return s;
+  if (s.k !== k) { s.av = base === 'hero' && (MARCHE[c] || MARCHE[s.c]) ? null : { base: s.base, c: s.c, i: s.i || 0, t: G.time }; s.k = k; s.base = base; s.c = c; s.t0 = G.time; } s.vu = G.time; return s;
 }
 const duree = f => (f.s ? f.s.length : f.n) - 1; // rang de la dernière image
 function case_(c, base, clip, i, H) {
@@ -52,12 +52,13 @@ function filmeActeur(base, i, x, y, H, flip, o) {
 /* le personnage est-il filmé en ce moment ? L'ombre lumineuse des hologrammes coûte trop cher sur une planche : une lueur la remplace */
 const filmActif = (base, a) => anim() && a.frame == null && !!FILM[base] && !!FILM[base].r && filmPret(base, 'r');
 /* le héros : marche de côté, de face, de dos ; attente, parole, gestes de l'histoire (reach, crouch, shock, shrug), petites manies quand il s'ennuie (m1 à m4).
-   FOULEE : unités de h.phase par cycle de marche, mesurées sur la planche pour que les pieds ne glissent pas */
-const FOULEE = 9.05, FOULEE2 = 7.7, MANIES = ['m1', 'm2', 'm3', 'm4']; let pas = 0, phV = 0, poseV = null, poseT = 0, poseF = false;
+   FOULEE : unités de h.phase par cycle de marche, calculées sur la planche de profil pour que les pieds ne glissent pas (art/tools/film_marche.py) */
+const FOULEE = 8.23, FOULEE2 = 7.01, MANIES = ['m1', 'm2', 'm3', 'm4']; let pas = 0, phV = 0, poseV = null, poseT = 0, poseF = false;
 function filmeHeros(h, hh, parle) {
   const R = FILM.hero; if (!anim() || !R) return false; const fl = h.dir === 'l', cote = fl || h.dir === 'r', o = { id: 'G' }, d = (c, f, q) => filme('hero', c, h.x, h.y, hh, f, q ? { ...o, ...q } : o);
+  const va = h.walk || G.time - (h.drive || -9) < .09; if (va && !(scenes.G && MARCHE[scenes.G.c] && G.time - scenes.G.vu < .3)) pas = .25; // il part jambes jointes : le passage de l'arrêt à la marche ne se voit pas
   pas += Math.max(0, h.phase - phV) / (h.run ? FOULEE2 : FOULEE); phV = h.phase; if (h.pose !== poseV) { poseV = h.pose; poseT = G.time; poseF = false; }
-  if (h.walk || G.time - (h.drive || -9) < .09) return cote ? d('mc', fl, { i: pas }) : d(h.dir === 'b' ? 'md' : 'mf', false, { i: pas });
+  if (va) return cote ? d('mc', fl, { i: pas }) : d(h.dir === 'b' ? 'md' : 'mf', false, { i: pas });
   /* un geste : aller, tenue, puis retour en marche arrière */
   if (h.pose && G.time - poseT > (parle ? 1.3 : 3.2)) poseF = true; const s = scenes.G, geste = h.pose && !poseF && R[h.pose] ? h.pose : null, br = 1 + Math.sin(G.time * 2) * .004, fg = c => fl && (c === 'reach' || c === 'crouch');
   if (geste) { if (s) s.ret = 0; return d(geste, fg(geste), { sy: br }); }

@@ -112,7 +112,7 @@ def prompt2():
     lay=cv2.warpAffine(lay,cv2.getRotationMatrix2D((88*k,88*k),16,1),(176*k,176*k),flags=cv2.INTER_AREA); lay=cv2.resize(lay,(176,176),interpolation=cv2.INTER_AREA).astype(np.float32); al=lay[...,3:]/255*.92
     col=np.array([40,30,205],np.float32); p[...,:3]=p[...,:3]*(1-al)+col*al; p[...,3:]=np.maximum(p[...,3:],al*255); save(OUT+'it_prompt2.webp',np.clip(p,0,255).astype(np.uint8),90)
 if __name__=='__main__':
-    names=sorted({f[:-4] for d in(RAW,SVG) for f in os.listdir(d) if f.endswith('.png')}); only=set(sys.argv[1:])
+    names=sorted({f[:-4] for d in(RAW,SVG) for f in os.listdir(d) if f.endswith('.png')}-{'hero_walk'}); only=set(sys.argv[1:])
     if only: names=[n for n in names if n in only]
     mp=OUT+'meta.js'; meta=json.loads(open(mp,encoding='utf-8').read()[len('const META='):].rstrip(';\n')) if os.path.exists(mp) else {}
     with ProcessPoolExecutor(6) as ex:

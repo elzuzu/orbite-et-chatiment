@@ -6,8 +6,8 @@ from film_pack import choisit, pack
 
 def prise(dos, nom, pas=1): return cases(f'{dos}/vid/{nom}.mp4', f'{dos}/src/{nom}.json', pas)
 
-def marche(dos):  # un cycle de 24 images, animé à 12 dessins par seconde : de côté, de face, de dos
-    for (inf, F), n, i in zip(prise(dos, 'marche_hd')[0], ('mc', 'mf', 'md'), (26, 88, 34)): pack('hero', n, F[i:i + 24:2], inf, 12, H=640, q=84)
+def marche(dos):  # un cycle de 24 images, animé à 12 dessins par seconde : de face et de dos ; la marche de côté est dessinée, voir film_marche.py
+    for (inf, F), n, i in zip(prise(dos, 'marche_hd')[0][1:], ('mf', 'md'), (88, 34)): pack('hero', n, F[i:i + 24:2], inf, 12, H=640, q=84)
 
 def parole(dos):  # attente et parole : de face, de côté, de dos
     R, fps = prise(dos, 'H2_hd', 2); s = lambda t: round(t * fps)

@@ -170,6 +170,7 @@ node tests/musique.js captures boucles   # les raccords de boucle, au centième 
 node tests/recit.js captures             # l'introduction : images, voix, musique, touche Échap
 node tests/voix.js              # les voix : lecture, enchaînement, secours
 node tests/perf.js              # le temps de rendu de chaque pièce, sans carte graphique
+node tests/taille.js            # le héros garde la même taille d'une image à l'autre
 ```
 
 Le site est la branche `gh-pages`, copie de `game/`. Pour la mettre à jour : `git subtree push --prefix game origin gh-pages`.
@@ -192,13 +193,20 @@ python art/tools/film_heros.py DOSSIER marche parole gestes manies vol
 python art/tools/film_videos.py DOSSIER                          # décors, illustrations, titre et carte
 ```
 
+La marche de profil du héros est dessinée image par image, pour qu'il garde sa taille et que ses pieds ne glissent pas. Un script calcule 24 poses à partir du héros debout, un générateur d'images redessine les membres avec la consigne [`film_marche.txt`](art/tools/film_marche.txt), et le script assemble la planche :
+
+```sh
+python art/tools/film_marche.py DOSSIER poses
+python art/tools/film_marche.py DOSSIER planche
+```
+
 Les images brutes (175 Mo) et les vidéos d'origine (495 Mo) ne sont pas dans le dépôt : les outils en ont besoin pour refabriquer `game/assets`, mais pas le jeu.
 
 ## D'où ça vient
 
 - **Scénario, dialogues et code** : écrits pour ce projet avec Claude Code.
 - **Décors, personnages et objets** : images générées par IA, puis détourées et retouchées par script. Quelques personnages et icônes sont dessinés en vectoriel.
-- **Animations** : vidéos générées avec Kling 4.5 à partir des images du jeu, puis détourées et mises en boucle par script.
+- **Animations** : vidéos générées avec Kling 4.5 à partir des images du jeu, puis détourées et mises en boucle par script. La marche de profil du héros est redessinée avec le générateur d'images de Codex sur des poses calculées.
 - **Musique** : générée avec Suno. Le thème part d'une mélodie composée pour le jeu ; la chanson de fin a des paroles écrites pour lui.
 - **Voix** : inventées avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0), jouées par [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), dont le modèle est réservé à un usage non commercial (CC BY-NC), comme ce projet.
 - **Inspirations** : les aventures LucasArts, *Return to Monkey Island* pour les commandes, et l'humour des Nuls, des Inconnus et de *Saturday Night Live*. Ce projet n'est affilié à aucun d'eux et n'en reprend ni texte, ni image, ni musique.

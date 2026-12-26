@@ -1,0 +1,11 @@
+Use case: precise image edit. Asset: production sprite frames for a 2D cartoon adventure game (walk cycle, strict side view facing right).
+Image 1 (EDIT TARGET) is a rough cut-out animation layout: three poses of the SAME man side by side on flat pure green. His head, hair, scarf, yellow delivery cube backpack and jacket torso are already final. His arms, legs and boots are crude placeholder tubes and blocks.
+Image 2 (STYLE AND IDENTITY REFERENCE) is the finished drawing of this man standing.
+Image 3 (CONSISTENCY REFERENCE) shows three neighbouring frames of the same animation, already finished: match its sleeves, trousers, cargo pocket, boots, hands, colours and line weight exactly, but take the poses only from image 1.
+Task: redraw image 1 as finished artwork, in exactly the same drawing style as image 2: same clean dark ink outlines and line weight, same flat cel colours with soft painted shading.
+Replace every placeholder limb with a properly drawn one, following its position, angle and joint bend exactly:
+- purple cargo trousers with natural knee and ankle folds, a cargo pocket on the outer thigh, cuffs over the boots; near leg in the same purple as image 2, far leg slightly darker;
+- lace-up boots: the leg with the red block wears the RED boot, the leg with the brown block wears the BROWN boot, same boot design as image 2, sole angle as in the layout;
+- turquoise jacket sleeves with the orange stripe on the upper arm, orange elbow patch, ribbed cuff, and a relaxed half-closed bare hand; clean shoulder where the sleeve meets the jacket and the black backpack strap; clean ribbed jacket hem all around.
+LOCKED, must not change: canvas 1536x1024, number of figures (three), position, height and scale of each figure, head size, face, hair, eyes, mouth closed, scarf, backpack, body proportions, ground line of the soles, camera. The three heads must stay identical to each other and exactly where they are in image 1.
+Background: perfectly uniform flat pure green #00FF00 everywhere. No ground shadow, no text, no extra objects, no border, no motion lines.
