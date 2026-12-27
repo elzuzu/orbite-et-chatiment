@@ -15,7 +15,7 @@ const planches = new Map(), PLMAX = LEGER ? 20 : 28;
 function planche(base, c) {
   const k = base + '_' + c; let p = planches.get(k); if (p) { planches.delete(k); planches.set(k, p); return p; }
   if (HEADLESS || !(FILM[base] && FILM[base][c])) return null;
-  p = { vu: 0 }; const i = new Image(); i.onload = () => { const f = () => { p.im = i; p.ok = true; }; i.decode ? i.decode().then(f, f) : f(); }; i.onerror = () => { p.bad = true; console.warn('animation manquante', k); }; i.src = 'assets/anim/' + k + '.webp'; planches.set(k, p);
+  p = { vu: G.time }; const i = new Image(); i.onload = () => { const f = () => { p.im = i; p.ok = true; }; i.decode ? i.decode().then(f, f) : f(); }; i.onerror = () => { p.bad = true; console.warn('animation manquante', k); }; i.src = 'assets/anim/' + k + '.webp'; planches.set(k, p);
   if (planches.size > PLMAX) for (const [q, v] of planches) { if (planches.size <= PLMAX) break; if (G.time - v.vu > 20 && q !== k && !GARDE.has(q)) planches.delete(q); }
   return p;
 }
@@ -44,10 +44,15 @@ function filme(base, clip, x, y, H, flip, o = {}) {
   if (q < 1 && filmPret(s.av.base, s.av.c)) { case_(cx, s.av.base, s.av.c, s.av.i, H); cx.globalAlpha = al * q; }
   case_(cx, base, clip, i, H); cx.globalAlpha = al; cx.restore(); return true;
 }
-/* personnage secondaire : r au repos, p en parlant ; dans un groupe, p1 ou p2 selon celui qui parle. Une pose imposée par l'histoire garde son image fixe */
+/* personnage secondaire : r au repos, p en parlant ; dans un groupe, p1 ou p2 selon celui qui parle. Une pose imposée par l'histoire garde son image fixe.
+   La vidéo bouge déjà : on ne l'étire jamais (sy, sx ne servent qu'aux images fixes), sinon les sièges et les pieds s'étirent avec. Entre deux répliques, on tient la parole un instant.
+   Si la planche de la parole n'est pas encore chargée, on garde celle du repos : l'image fixe est un autre dessin. */
+const SOUFFLE = .15;
 function filmeActeur(base, i, x, y, H, flip, o) {
   const F = FILM[base]; if (!F || o.pose) return false; const g = o.parle && G.talk && CHARS[G.talk.code] ? CHARS[G.talk.code].gf : 0;
-  return filme(base, !o.parle ? 'r' : g && F['p' + g] ? 'p' + g : F.p ? 'p' : 'p1', x, y, H, flip, o);
+  const s = scenes[o.id], dit = g && F['p' + g] ? 'p' + g : F.p ? 'p' : 'p1'; let c = 'r';
+  if (o.parle) { if (filmPret(base, dit)) c = dit; } else if (s && s.base === base && G.time - (s.dit ?? -9) < SOUFFLE) c = s.c;
+  if (!filme(base, c, x, y, H, flip, { id: o.id, rot: o.rot })) return false; if (o.parle) scenes[o.id || base].dit = G.time; return true;
 }
 /* le personnage est-il filmé en ce moment ? L'ombre lumineuse des hologrammes coûte trop cher sur une planche : une lueur la remplace */
 const filmActif = (base, a) => anim() && a.frame == null && !!FILM[base] && !!FILM[base].r && filmPret(base, 'r');

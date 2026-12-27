@@ -302,7 +302,7 @@ function drawActor(a) {
   const c = CHARS[a.c], base = aimg(a), m = frames(base), hh = a.h || depthH(a.y) * (c.h || 1);
   const talking = G.talk && G.talk.actor === a; let i = a.frame != null ? (typeof a.frame === 'function' ? a.frame() : a.frame) : 0; if (talking && m) i = c.solo ? [0, 1, 0, 1][Math.floor((G.time - G.talk.t0) * 6) % 4] : a.talkF ? a.talkF[Math.floor((G.time - G.talk.t0) * 6) % a.talkF.length] : talkFrame(a.id, G.talk.t0, m.length);
   if (c.group && talking) i = Math.floor((G.time - G.talk.t0) * 6) % 3 ? (CHARS[G.talk.code].gf || 1) : 0;
-  const ph = a.x * .01, br = Math.sin(G.time * 1.9 + ph) * .008 + (talking ? Math.sin(G.time * 17) * .008 : 0); let y = a.y, al = 1;
+  const ph = a.x * .01, br = c.group ? 0 : Math.sin(G.time * 1.9 + ph) * .008; let y = a.y, al = 1;
   if (a.holo || c.holo) { y += Math.sin(G.time * 1.4 + ph) * 9; al = .82 + Math.sin(G.time * 31) * .05 - (Math.random() < .02 ? .35 : 0); } else if (c.float) y += Math.sin(G.time * 1.6 + ph) * 12;
   else if (!a.noShadow && !a.behind) shadow(a.x, a.y - 4, hh * .26);
   cx.globalAlpha = al; if ((a.holo || c.holo) && (a.glow !== false)) { if (filmActif(base, a)) { const g = c.glow || '#5f8', n = parseInt(g.slice(1), 16), k = g.length < 5 ? [n >> 8, n >> 4 & 15, n & 15].map(v => v * 17) : [n >> 16, n >> 8 & 255, n & 255]; cx.globalCompositeOperation = 'lighter'; halo(cx, a.x, y - hh * .55, hh * .62, k.join(','), .34 + .05 * Math.sin(G.time * 2.3)); cx.globalCompositeOperation = 'source-over'; cx.globalAlpha = al; } else { cx.shadowColor = c.glow || '#5f8'; cx.shadowBlur = 38; } }
