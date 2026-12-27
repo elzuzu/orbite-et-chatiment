@@ -12,7 +12,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from voix_distribution import V
-from voix_outils import prises
+from shutil import which
 
 SR = 24000
 def grave(k): return f'asetrate={int(SR * k)},aresample={SR},atempo={min(2, 1 / k):.4f}'
@@ -60,7 +60,11 @@ def niveau(x):
 
 
 def ff(args, entree=None):
-    r = subprocess.run(['ffmpeg', '-v', 'error', '-y', *args], input=entree, capture_output=True)
+    exe = which('ffmpeg')
+    if not exe:
+        from imageio_ffmpeg import get_ffmpeg_exe
+        exe = get_ffmpeg_exe()
+    r = subprocess.run([exe, '-v', 'error', '-y', *args], input=entree, capture_output=True)
     if r.returncode:
         raise RuntimeError(r.stderr.decode(errors='replace')[:600])
     return r.stdout
@@ -78,6 +82,7 @@ def monte(src, fx, sortie):
 
 
 if __name__ == '__main__':
+    from voix_outils import prises
     dos, rep = sys.argv[1], json.load(open(sys.argv[2], encoding='utf-8'))
     sys.stdout.reconfigure(encoding='utf-8')
     jeu = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'game', 'assets')

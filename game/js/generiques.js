@@ -93,7 +93,7 @@ const CREDITS = `Scénario, dialogues et code|une IA qui avait absolument raison
 Décors et personnages|une autre IA, qui sait compter jusqu'à cinq doigts
 Animation|Kling, payé à la seconde|Le héros marche mieux que son auteur
 Musique|Suno, sur une mélodie de la première IA
-Voix|cinquante-neuf comédiens qui n'existent pas|VoxCPM2 pour les inventer, OmniVoice pour les faire parler|Aucun n'a demandé de cachet
+Voix|Des comédiens qui n'existent pas|VoxCPM2, OmniVoice et Sound|Aucun n'a demandé de cachet
 Bruitages|des mathématiques, en direct
 Direction artistique, idée, prompt et patience|l'humain derrière l'écran
 Avec|PQ-42, dans le rôle de la dignité|Enzo, stagiaire (non rémunéré)|Solène Éclipse, URSSAF|Simone Bulle, pour le gâteau|Le Ver Solitaire & Ver-Onique (jeunes mariés)

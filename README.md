@@ -74,7 +74,9 @@ Les animations se chargent en cours de route : l'image fixe attend à leur place
 
 ## Les voix
 
-Cinquante-neuf voix de synthèse, en français, pour environ trois heures d'enregistrement. Aucune n'imite une personne réelle : chacune part d'une simple description (« barmaid de cinquante ans, voix rauque de fumeuse, chaleureuse »…). Le serveur vocal passe par le téléphone, Barbe-Bulle par son hologramme, et la Porte est en pierre.
+Le doublage français utilise des voix fictives. Le serveur vocal passe par le téléphone, Barbe-Bulle par son hologramme, et la Porte est en pierre.
+
+Le jeu contient 2 815 répliques remplacées sur 2 933, dont les 20 du récit d'ouverture et 1 526 des 1 564 répliques de Gontran. Sur les 40 derniers montages, 28 combinent des prises Sound avec des fragments de l'ancien doublage. Des changements de timbre restent audibles. Les 118 répliques d'origine conservées sont détaillées dans le registre local `art/raw/sound/reste.json`.
 
 Chaque réplique a été réécoutée par un logiciel de transcription, et refaite quand il ne la comprenait pas. Le volume et la vitesse se règlent dans les options, où l'on peut aussi préférer le babillage d'origine.
 
@@ -181,7 +183,16 @@ node tests/taille.js            # le héros garde la même taille d'une image à
 
 Le site est la branche `gh-pages`, copie de `game/`. Pour la mettre à jour : `git subtree push --prefix game origin gh-pages`.
 
-Si un dialogue change, sa voix ne correspond plus et le personnage babille. Pour la refaire, avec une carte graphique (ou sur Colab), `DOSSIER` étant un dossier de travail :
+Si un dialogue change, sa voix ne correspond plus et le personnage babille. Le montage Sound utilise les sources de travail locales de `art/raw/sound`, hors dépôt. Chaque entrée de `valides.json` associe la clé du jeu à un triplet contenant le nom du WAV, le début et la fin en secondes. Les fichiers de départ sont sauvegardés dans `avant`.
+
+```sh
+node art/tools/voix_inventaire.js       # croise les archives de répliques, les scènes de l'intro et les clés du jeu
+python art/tools/voix_sound.py          # prépare les prises validées, avec NumPy et FFmpeg ou imageio-ffmpeg
+python art/tools/voix_sound.py --installer
+python art/tools/voix_audit.py          # vérifie les durées et les coupes, décode tout avec PyAV et produit reste.json
+```
+
+La méthode d'origine ci-dessous reconstruit toute la distribution avec une carte graphique (ou sur Colab). Son montage final écrase les prises Sound et retire les fichiers absents du lot. `DOSSIER` désigne le dossier de travail.
 
 ```sh
 node art/tools/voix_repliques.js DOSSIER/repliques.json          # liste les répliques en jouant au jeu
@@ -217,7 +228,7 @@ Les images brutes (175 Mo) et les vidéos d'origine (495 Mo) ne sont pas dans le
 - **Décors, personnages et objets** : images générées par IA, puis détourées et retouchées par script. Quelques personnages et icônes sont dessinés en vectoriel.
 - **Animations** : vidéos générées avec Kling 4.5 à partir des images du jeu, puis détourées et mises en boucle par script. La marche de profil du héros est redessinée avec le générateur d'images de Codex sur des poses calculées.
 - **Musique** : générée avec Suno. Le thème part d'une mélodie composée pour le jeu ; la chanson de fin a des paroles écrites pour lui.
-- **Voix** : inventées avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0), jouées par [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), dont le modèle est réservé à un usage non commercial (CC BY-NC), comme ce projet.
+- **Voix** — Doublage initial avec [VoxCPM2](https://huggingface.co/openbmb/VoxCPM2) (Apache 2.0) et [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice), dont le modèle est réservé à un usage non commercial (CC BY-NC), comme ce projet. Nouvelles prises avec Sound.
 - **Inspirations** : les aventures LucasArts, *Return to Monkey Island* pour les commandes, et l'humour des Nuls, des Inconnus et de *Saturday Night Live*. Ce projet n'est affilié à aucun d'eux et n'en reprend ni texte, ni image, ni musique.
 
 C'est une parodie pour adultes. Les personnalités publiques y sont caricaturées sous des noms inventés, et les déclarations qu'on leur prête sont fictives.
